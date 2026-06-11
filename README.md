@@ -51,9 +51,11 @@ Requires **JDK 21** and a running PostgreSQL instance.
 | POST | `/api/v1/onboardings` | Create onboarding |
 | GET | `/api/v1/onboardings/{id}` | Get onboarding details |
 | PUT | `/api/v1/onboardings/{id}/basic-info` | Update basic info |
-| POST | `/api/v1/onboardings/pull/test` | Test API pull connection |
+| POST | `/api/v1/onboardings/pull/add` | Add pull connection config |
+| PUT | `/api/v1/onboardings/pull/update` | Update pull connection config |
+| POST | `/api/v1/onboardings/{id}/pull/test` | Test pull connection |
 | POST | `/api/v1/onboardings/webhook/test` | Test webhook |
 | POST | `/api/v1/onboardings/ftp/test` | Test FTP/SFTP |
-| POST | `/api/v1/onboardings/{id}/sample-file` | Upload sample file |
+| POST | `/api/v1/onboardings/{id}/sample-file?type=input\|output` | Upload sample file |
 | GET | `/api/v1/onboardings/{id}/mapping` | Get field mappings |
 | PUT | `/api/v1/onboardings/{id}/mapping` | Update field mappings |

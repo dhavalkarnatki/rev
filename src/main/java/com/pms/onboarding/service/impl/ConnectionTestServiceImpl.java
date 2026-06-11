@@ -154,7 +154,7 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
 
     private AddPullConnectionResponse toResponse(ConnectionConfigEntity config, String onboardingId) {
         return new AddPullConnectionResponse(
-                config.getId(),
+                config.getId().toString(),
                 onboardingId,
                 config.getEndpointUrl(),
                 config.getAuthType(),
