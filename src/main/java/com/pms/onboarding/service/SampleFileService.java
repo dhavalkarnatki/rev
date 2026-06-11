@@ -5,5 +5,5 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface SampleFileService {
 
-    SampleFileUploadResponse uploadSampleFile(String onboardingId, MultipartFile file, String fileType);
+    SampleFileUploadResponse uploadSampleFile(String onboardingId, MultipartFile file, String fileType, String type);
 }

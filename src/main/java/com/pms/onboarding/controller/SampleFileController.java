@@ -27,8 +27,9 @@ public class SampleFileController {
     public ApiResponse<SampleFileUploadResponse> uploadSampleFile(
             @PathVariable String id,
             @RequestParam("file") MultipartFile file,
-            @RequestParam("fileType") String fileType) {
-        log.info("uploadSampleFile: onboardingId={}, fileName={}, fileType={}", id, file.getOriginalFilename(), fileType);
-        return ApiResponse.success(sampleFileService.uploadSampleFile(id, file, fileType));
+            @RequestParam("fileType") String fileType,
+            @RequestParam("type") String type) {
+        log.info("uploadSampleFile: onboardingId={}, fileName={}, fileType={}, type={}", id, file.getOriginalFilename(), fileType, type);
+        return ApiResponse.success(sampleFileService.uploadSampleFile(id, file, fileType, type));
     }
 }

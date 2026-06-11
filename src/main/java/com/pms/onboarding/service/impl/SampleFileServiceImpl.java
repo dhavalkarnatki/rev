@@ -13,10 +13,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.pms.onboarding.exception.BusinessException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -28,15 +30,21 @@ public class SampleFileServiceImpl implements SampleFileService {
     private final OnboardingLookupService onboardingLookup;
     private final UploadedFileJpaRepository uploadedFileRepository;
 
+    private static final Set<String> ALLOWED_TYPES = Set.of("input", "output");
+
     @Override
     @Transactional
-    public SampleFileUploadResponse uploadSampleFile(String onboardingId, MultipartFile file, String fileType) {
+    public SampleFileUploadResponse uploadSampleFile(String onboardingId, MultipartFile file, String fileType, String type) {
+        if (!ALLOWED_TYPES.contains(type)) {
+            throw new BusinessException("INVALID_FILE_TYPE", "type must be 'input' or 'output'");
+        }
+
         OnboardingEntity onboarding = onboardingLookup.requireByIdentifier(onboardingId);
-        log.info("Uploading sample file: onboardingCode={}, fileName={}, fileType={}, size={}",
-                onboarding.getOnboardingCode(), file.getOriginalFilename(), fileType, file.getSize());
+        log.info("Uploading sample file: onboardingCode={}, fileName={}, fileType={}, type={}, size={}",
+                onboarding.getOnboardingCode(), file.getOriginalFilename(), fileType, type, file.getSize());
 
         UUID fileId = UUID.randomUUID();
-        String storagePath = storeFile(onboarding.getOnboardingCode(), file);
+        String storagePath = storeFile(onboarding.getOnboardingCode(), type, file);
 
         UploadedFileEntity entity = new UploadedFileEntity();
         entity.setId(fileId);
@@ -64,8 +72,8 @@ public class SampleFileServiceImpl implements SampleFileService {
         return 0;
     }
 
-    private String storeFile(String onboardingCode, MultipartFile file) {
-        Path destination = Path.of("./uploads", onboardingCode, file.getOriginalFilename());
+    private String storeFile(String onboardingCode, String type, MultipartFile file) {
+        Path destination = Path.of("./uploads", onboardingCode, type, file.getOriginalFilename());
         try {
             Files.createDirectories(destination.getParent());
             file.transferTo(destination);
