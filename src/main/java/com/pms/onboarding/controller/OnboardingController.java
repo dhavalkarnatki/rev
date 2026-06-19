@@ -2,9 +2,12 @@ package com.pms.onboarding.controller;
 
 import com.pms.onboarding.dto.ApiResponse;
 import com.pms.onboarding.dto.request.CreateOnboardingRequest;
+import com.pms.onboarding.dto.request.SaveDataDetailsRequest;
 import com.pms.onboarding.dto.request.UpdateBasicInfoRequest;
 import com.pms.onboarding.dto.response.CreateOnboardingResponse;
+import com.pms.onboarding.dto.response.DataDetailsResponse;
 import com.pms.onboarding.dto.response.OnboardingDetailResponse;
+import com.pms.onboarding.dto.response.SaveDataDetailsResponse;
 import com.pms.onboarding.service.OnboardingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -51,4 +54,19 @@ public class OnboardingController {
         onboardingService.updateBasicInfo(id, request);
         return ApiResponse.message("Basic information updated successfully");
     }
+
+    @PutMapping("/{id}/data-details")
+    public ApiResponse<SaveDataDetailsResponse> saveDataDetails(
+            @PathVariable String id,
+            @Valid @RequestBody SaveDataDetailsRequest request) {
+        log.info("saveDataDetails: id={}", id);
+        return ApiResponse.success(onboardingService.saveDataDetails(id, request));
+    }
+
+    @GetMapping("/{id}/data-details")
+    public ApiResponse<DataDetailsResponse> getDataDetails(@PathVariable String id) {
+        log.info("getDataDetails: id={}", id);
+        return ApiResponse.success(onboardingService.getDataDetails(id));
+    }
+
 }

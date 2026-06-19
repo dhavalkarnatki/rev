@@ -44,7 +44,7 @@ class ConnectionTestControllerTest {
                 "connectionTimeout", 30
         );
         var response = new AddPullConnectionResponse(
-                UUID.randomUUID(), "ONB-1001",
+                UUID.randomUUID().toString(), "ONB-1001",
                 "https://api.com", "BASIC", "CONFIGURED");
 
         when(connectionTestService.addPullConnection(any(AddPullConnectionRequest.class))).thenReturn(response);
@@ -82,7 +82,7 @@ class ConnectionTestControllerTest {
                 "connectionTimeout", 30
         );
         var response = new AddPullConnectionResponse(
-                UUID.randomUUID(), "ONB-1001",
+                UUID.randomUUID().toString(), "ONB-1001",
                 "https://api.com", "BASIC", "CONFIGURED");
 
         when(connectionTestService.addPullConnection(any(AddPullConnectionRequest.class))).thenReturn(response);

@@ -8,6 +8,6 @@ import java.time.LocalDate;
 public record UpdateBasicInfoRequest(
         @NotBlank String customerName,
         @NotBlank String vendorName,
-        @NotBlank String assignedUserId,
+        String assignedUserId,
         @NotNull LocalDate goLiveDate
 ) {}

@@ -8,7 +8,6 @@ import java.time.LocalDate;
 public record CreateOnboardingRequest(
         @NotBlank String customerName,
         @NotBlank String vendorName,
-        @NotBlank String assignedUserId,
-        @NotNull LocalDate goLiveDate,
-        String description
+        String assignedUserId,
+        @NotNull LocalDate goLiveDate
 ) {}

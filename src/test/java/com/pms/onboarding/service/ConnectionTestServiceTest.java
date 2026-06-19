@@ -4,11 +4,8 @@ import com.pms.onboarding.dto.request.PullTestRequest;
 import com.pms.onboarding.dto.response.PullTestResponse;
 import com.pms.onboarding.exception.BusinessException;
 import com.pms.onboarding.exception.ResourceNotFoundException;
-import com.pms.onboarding.model.ApiConnectionEntity;
 import com.pms.onboarding.model.ConnectionConfigEntity;
-import com.pms.onboarding.repository.ApiConnectionJpaRepository;
 import com.pms.onboarding.repository.ConnectionConfigJpaRepository;
-import com.pms.onboarding.repository.WebhookConfigJpaRepository;
 import com.pms.onboarding.service.impl.ConnectionTestServiceImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,11 +18,12 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -38,13 +36,7 @@ class ConnectionTestServiceTest {
     private OnboardingLookupService onboardingLookup;
 
     @Mock
-    private WebhookConfigJpaRepository webhookConfigRepository;
-
-    @Mock
     private ConnectionConfigJpaRepository connectionConfigRepository;
-
-    @Mock
-    private ApiConnectionJpaRepository apiConnectionRepository;
 
     private RestTemplate restTemplate;
 
@@ -57,9 +49,7 @@ class ConnectionTestServiceTest {
         restTemplate = new RestTemplate();
         mockServer = MockRestServiceServer.bindTo(restTemplate).build();
         service = new ConnectionTestServiceImpl(
-                onboardingLookup, webhookConfigRepository,
-                connectionConfigRepository, apiConnectionRepository,
-                restTemplate
+                onboardingLookup, connectionConfigRepository, restTemplate
         );
     }
 
@@ -140,16 +130,13 @@ class ConnectionTestServiceTest {
         config.setId(configId);
         config.setOnboardingId(onboardingId);
         config.setConnectionType("API");
-        config.setAuthType("BASIC");
-        config.setEndpointUrl(url);
+        config.setConnectionConfig(Map.of(
+                "endpointUrl", url,
+                "authType", "BASIC",
+                "username", "admin",
+                "password", "encrypted-secret"
+        ));
         when(connectionConfigRepository.findByOnboardingId(onboardingId)).thenReturn(Optional.of(config));
-
-        ApiConnectionEntity api = new ApiConnectionEntity();
-        api.setId(UUID.randomUUID());
-        api.setConnectionId(configId);
-        api.setUsername("admin");
-        api.setEncryptedPassword("encrypted-secret");
-        when(apiConnectionRepository.findByConnectionId(configId)).thenReturn(Optional.of(api));
 
         mockServer.expect(requestTo(url))
                 .andExpect(method(HttpMethod.GET))
@@ -161,7 +148,6 @@ class ConnectionTestServiceTest {
         assertEquals(200, response.httpStatus());
         assertTrue(response.responseTimeMs() >= 0);
         verify(connectionConfigRepository).findByOnboardingId(onboardingId);
-        verify(apiConnectionRepository).findByConnectionId(configId);
     }
 
     @Test
@@ -184,7 +170,7 @@ class ConnectionTestServiceTest {
     }
 
     @Test
-    void testPullConnectionByOnboarding_ShouldThrow_WhenApiConnectionMissing() {
+    void testPullConnectionByOnboarding_ShouldThrow_WhenConfigMissing() {
         UUID onboardingId = UUID.randomUUID();
         UUID configId = UUID.randomUUID();
 
@@ -193,12 +179,10 @@ class ConnectionTestServiceTest {
         ConnectionConfigEntity config = new ConnectionConfigEntity();
         config.setId(configId);
         config.setOnboardingId(onboardingId);
-        config.setAuthType("BASIC");
+        config.setConnectionConfig(null);
         when(connectionConfigRepository.findByOnboardingId(onboardingId)).thenReturn(Optional.of(config));
 
-        when(apiConnectionRepository.findByConnectionId(configId)).thenReturn(Optional.empty());
-
-        assertThrows(ResourceNotFoundException.class,
+        assertThrows(BusinessException.class,
                 () -> service.testPullConnectionByOnboarding("ONB-1001"));
     }
 
@@ -209,18 +193,17 @@ class ConnectionTestServiceTest {
 
         when(onboardingLookup.requireUuid("ONB-1001")).thenReturn(onboardingId);
 
+        Map<String, Object> cfg = new HashMap<>();
+        cfg.put("endpointUrl", "https://api.com");
+        cfg.put("authType", "BASIC");
+        cfg.put("username", null);
+        cfg.put("password", null);
+
         ConnectionConfigEntity config = new ConnectionConfigEntity();
         config.setId(configId);
         config.setOnboardingId(onboardingId);
-        config.setAuthType("BASIC");
+        config.setConnectionConfig(cfg);
         when(connectionConfigRepository.findByOnboardingId(onboardingId)).thenReturn(Optional.of(config));
-
-        ApiConnectionEntity api = new ApiConnectionEntity();
-        api.setId(UUID.randomUUID());
-        api.setConnectionId(configId);
-        api.setUsername(null);
-        api.setEncryptedPassword(null);
-        when(apiConnectionRepository.findByConnectionId(configId)).thenReturn(Optional.of(api));
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> service.testPullConnectionByOnboarding("ONB-1001"));

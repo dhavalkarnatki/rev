@@ -2,9 +2,12 @@ package com.pms.onboarding.service.impl;
 
 import com.pms.onboarding.domain.enums.OnboardingStatus;
 import com.pms.onboarding.dto.request.CreateOnboardingRequest;
+import com.pms.onboarding.dto.request.SaveDataDetailsRequest;
 import com.pms.onboarding.dto.request.UpdateBasicInfoRequest;
 import com.pms.onboarding.dto.response.CreateOnboardingResponse;
+import com.pms.onboarding.dto.response.DataDetailsResponse;
 import com.pms.onboarding.dto.response.OnboardingDetailResponse;
+import com.pms.onboarding.dto.response.SaveDataDetailsResponse;
 import com.pms.onboarding.model.OnboardingEntity;
 import com.pms.onboarding.repository.OnboardingJpaRepository;
 import com.pms.onboarding.service.OnboardingIdGenerator;
@@ -17,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -39,15 +43,14 @@ public class OnboardingServiceImpl implements OnboardingService {
                 request.customerName(), request.vendorName(), onboardingCode);
 
         OnboardingEntity onboarding = OnboardingEntity.builder()
-                .id(UUID.randomUUID())
-                .onboardingCode(onboardingCode)
                 .customerName(request.customerName())
                 .vendorName(request.vendorName())
-                .assignedUser(request.assignedUserId())
+                .onboardingCode(onboardingCode)
+                .assignedUserId(request.assignedUserId() != null ? UUID.fromString(request.assignedUserId()) : null)
                 .goLiveDate(request.goLiveDate())
                 .status(OnboardingStatus.DRAFT)
-                .description(request.description())
-                .createdBy(request.assignedUserId())
+                .currentStep("SECTION_A")
+                .createdBy(request.assignedUserId() != null ? UUID.fromString(request.assignedUserId()) : null)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
@@ -58,7 +61,7 @@ public class OnboardingServiceImpl implements OnboardingService {
         return new CreateOnboardingResponse(
                 saved.getOnboardingCode(),
                 saved.getStatus().name(),
-                saved.getCreatedAt()
+                saved.getCurrentStep()
         );
     }
 
@@ -68,12 +71,11 @@ public class OnboardingServiceImpl implements OnboardingService {
         log.debug("Fetching onboarding details: id={}", onboardingId);
         OnboardingEntity onboarding = onboardingLookup.requireByIdentifier(onboardingId);
         return new OnboardingDetailResponse(
-                onboarding.getOnboardingCode(),
                 onboarding.getCustomerName(),
                 onboarding.getVendorName(),
-                onboarding.getStatus().name(),
+                onboarding.getAssignedUserId() != null ? onboarding.getAssignedUserId().toString() : null,
                 onboarding.getGoLiveDate(),
-                onboarding.getCreatedBy()
+                onboarding.getStatus().name()
         );
     }
 
@@ -84,10 +86,39 @@ public class OnboardingServiceImpl implements OnboardingService {
         OnboardingEntity existing = onboardingLookup.requireByIdentifier(onboardingId);
         existing.setCustomerName(request.customerName());
         existing.setVendorName(request.vendorName());
-        existing.setAssignedUser(request.assignedUserId());
+        existing.setAssignedUserId(request.assignedUserId() != null ? UUID.fromString(request.assignedUserId()) : null);
         existing.setGoLiveDate(request.goLiveDate());
         existing.setUpdatedAt(Instant.now());
         onboardingRepository.save(existing);
         log.info("Basic info updated for onboardingId={}", onboardingId);
     }
+
+    @Override
+    @Transactional
+    public SaveDataDetailsResponse saveDataDetails(String onboardingId, SaveDataDetailsRequest request) {
+        log.info("Saving data details for onboardingId={}", onboardingId);
+        OnboardingEntity existing = onboardingLookup.requireByIdentifier(onboardingId);
+        existing.setDataTypes(request.dataTypes());
+        existing.setFrequency(request.frequency());
+        existing.setHistoricalRequired(request.historicalRequired());
+        existing.setHistoricalSyncDuration(request.historicalSyncDuration());
+        existing.setCurrentStep("SECTION_C");
+        existing.setUpdatedAt(Instant.now());
+        onboardingRepository.save(existing);
+        log.info("Data details saved for onboardingId={}", onboardingId);
+        return new SaveDataDetailsResponse("SAVED");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DataDetailsResponse getDataDetails(String onboardingId) {
+        OnboardingEntity onboarding = onboardingLookup.requireByIdentifier(onboardingId);
+        return new DataDetailsResponse(
+                onboarding.getDataTypes(),
+                onboarding.getFrequency(),
+                onboarding.getHistoricalRequired(),
+                onboarding.getHistoricalSyncDuration()
+        );
+    }
+
 }

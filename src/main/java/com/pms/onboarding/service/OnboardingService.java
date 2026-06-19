@@ -1,9 +1,12 @@
 package com.pms.onboarding.service;
 
 import com.pms.onboarding.dto.request.CreateOnboardingRequest;
+import com.pms.onboarding.dto.request.SaveDataDetailsRequest;
 import com.pms.onboarding.dto.request.UpdateBasicInfoRequest;
 import com.pms.onboarding.dto.response.CreateOnboardingResponse;
+import com.pms.onboarding.dto.response.DataDetailsResponse;
 import com.pms.onboarding.dto.response.OnboardingDetailResponse;
+import com.pms.onboarding.dto.response.SaveDataDetailsResponse;
 
 public interface OnboardingService {
 
@@ -12,4 +15,8 @@ public interface OnboardingService {
     OnboardingDetailResponse getOnboarding(String onboardingId);
 
     void updateBasicInfo(String onboardingId, UpdateBasicInfoRequest request);
+
+    SaveDataDetailsResponse saveDataDetails(String onboardingId, SaveDataDetailsRequest request);
+
+    DataDetailsResponse getDataDetails(String onboardingId);
 }

@@ -10,12 +10,8 @@ import com.pms.onboarding.dto.response.PullTestResponse;
 import com.pms.onboarding.dto.response.WebhookTestResponse;
 import com.pms.onboarding.exception.BusinessException;
 import com.pms.onboarding.exception.ResourceNotFoundException;
-import com.pms.onboarding.model.ApiConnectionEntity;
 import com.pms.onboarding.model.ConnectionConfigEntity;
-import com.pms.onboarding.model.WebhookConfigEntity;
-import com.pms.onboarding.repository.ApiConnectionJpaRepository;
 import com.pms.onboarding.repository.ConnectionConfigJpaRepository;
-import com.pms.onboarding.repository.WebhookConfigJpaRepository;
 import com.pms.onboarding.service.ConnectionTestService;
 import com.pms.onboarding.service.OnboardingLookupService;
 import lombok.AllArgsConstructor;
@@ -35,6 +31,8 @@ import java.net.URI;
 import java.net.UnknownHostException;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -45,9 +43,7 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
     private static final String DEFAULT_WEBHOOK_URL = "https://hooks.company.com/webhook/abc123";
 
     private final OnboardingLookupService onboardingLookup;
-    private final WebhookConfigJpaRepository webhookConfigRepository;
     private final ConnectionConfigJpaRepository connectionConfigRepository;
-    private final ApiConnectionJpaRepository apiConnectionRepository;
     private final RestTemplate restTemplate;
 
     @Override
@@ -60,26 +56,26 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
             throw new BusinessException("DUPLICATE_CONFIG", "A pull connection already exists for this onboarding");
         }
 
+        Map<String, Object> configJson = new HashMap<>();
+        configJson.put("endpointUrl", request.endpointUrl());
+        configJson.put("authType", request.authenticationType());
+        configJson.put("username", request.username());
+        configJson.put("password", request.password());
+        if (request.headers() != null) {
+            configJson.put("headers", request.headers());
+        }
+        configJson.put("connectionTimeout", request.connectionTimeout());
+
         ConnectionConfigEntity config = new ConnectionConfigEntity();
         config.setId(UUID.randomUUID());
         config.setOnboardingId(onboardingUuid);
         config.setConnectionType("API");
-        config.setAuthType(request.authenticationType());
-        config.setEndpointUrl(request.endpointUrl());
-        config.setConnectionTimeout(request.connectionTimeout());
+        config.setConnectionConfig(configJson);
         config.setStatus("CONFIGURED");
         config.setCreatedAt(Instant.now());
+        config.setUpdatedAt(Instant.now());
         connectionConfigRepository.save(config);
         log.debug("Saved ConnectionConfigEntity id={}", config.getId());
-
-        ApiConnectionEntity api = new ApiConnectionEntity();
-        api.setId(UUID.randomUUID());
-        api.setConnectionId(config.getId());
-        api.setUsername(request.username());
-        api.setEncryptedPassword(request.password());
-        api.setHeaders(request.headers());
-        apiConnectionRepository.save(api);
-        log.debug("Saved ApiConnectionEntity id={}", api.getId());
 
         log.info("Pull connection saved successfully for onboardingId={}", request.onboardingId());
         return toResponse(config, request.onboardingId());
@@ -94,20 +90,20 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
         ConnectionConfigEntity config = connectionConfigRepository.findByOnboardingId(onboardingUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("ConnectionConfig", request.onboardingId()));
 
-        config.setAuthType(request.authenticationType());
-        config.setEndpointUrl(request.endpointUrl());
-        config.setConnectionTimeout(request.connectionTimeout());
+        Map<String, Object> configJson = new HashMap<>();
+        configJson.put("endpointUrl", request.endpointUrl());
+        configJson.put("authType", request.authenticationType());
+        configJson.put("username", request.username());
+        configJson.put("password", request.password());
+        if (request.headers() != null) {
+            configJson.put("headers", request.headers());
+        }
+        configJson.put("connectionTimeout", request.connectionTimeout());
+
+        config.setConnectionConfig(configJson);
+        config.setUpdatedAt(Instant.now());
         connectionConfigRepository.save(config);
         log.debug("Updated ConnectionConfigEntity id={}", config.getId());
-
-        ApiConnectionEntity api = apiConnectionRepository.findByConnectionId(config.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("ApiConnection", config.getId().toString()));
-
-        api.setUsername(request.username());
-        api.setEncryptedPassword(request.password());
-        api.setHeaders(request.headers());
-        apiConnectionRepository.save(api);
-        log.debug("Updated ApiConnectionEntity id={}", api.getId());
 
         log.info("Pull connection updated successfully for onboardingId={}", request.onboardingId());
         return toResponse(config, request.onboardingId());
@@ -120,18 +116,13 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
             throw new BusinessException("INVALID_CREDENTIALS", "Username/password is invalid");
         }
 
-        ConnectionConfigEntity config = new ConnectionConfigEntity();
-        config.setEndpointUrl(request.endpointUrl());
-        config.setAuthType(request.authenticationType());
-        config.setConnectionType("API");
-        config.setConnectionTimeout(request.connectionTimeout());
-
-        ApiConnectionEntity api = new ApiConnectionEntity();
-        api.setUsername(request.username());
-        api.setEncryptedPassword(request.password());
-        api.setHeaders(request.headers());
-
-        return executeHttpTest(config, api);
+        return executeHttpTest(
+                request.endpointUrl(),
+                request.authenticationType(),
+                request.username(),
+                request.password(),
+                request.headers()
+        );
     }
 
     @Override
@@ -141,48 +132,60 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
         ConnectionConfigEntity config = connectionConfigRepository.findByOnboardingId(id)
                 .orElseThrow(() -> new ResourceNotFoundException("ConnectionConfig", onboardingId));
 
-        ApiConnectionEntity api = apiConnectionRepository.findByConnectionId(config.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("ApiConnection", config.getId().toString()));
+        Map<String, Object> cfg = config.getConnectionConfig();
+        if (cfg == null) {
+            throw new BusinessException("MISSING_CONFIG", "No connection configuration found");
+        }
 
-        if ("BASIC".equalsIgnoreCase(config.getAuthType())
-                && (api.getUsername() == null || api.getEncryptedPassword() == null)) {
+        String endpointUrl = (String) cfg.get("endpointUrl");
+        String authType = (String) cfg.get("authType");
+        String username = (String) cfg.get("username");
+        String password = (String) cfg.get("password");
+        @SuppressWarnings("unchecked")
+        Map<String, String> headers = (Map<String, String>) cfg.get("headers");
+
+        if ("BASIC".equalsIgnoreCase(authType)
+                && (username == null || password == null)) {
             throw new BusinessException("INVALID_CREDENTIALS", "Stored credentials are invalid");
         }
 
-        return executeHttpTest(config, api);
+        return executeHttpTest(endpointUrl, authType, username, password, headers);
     }
 
     private AddPullConnectionResponse toResponse(ConnectionConfigEntity config, String onboardingId) {
+        Map<String, Object> cfg = config.getConnectionConfig();
         return new AddPullConnectionResponse(
                 config.getId().toString(),
                 onboardingId,
-                config.getEndpointUrl(),
-                config.getAuthType(),
+                cfg != null ? (String) cfg.get("endpointUrl") : null,
+                cfg != null ? (String) cfg.get("authType") : null,
                 config.getStatus()
         );
     }
 
-    private PullTestResponse executeHttpTest(ConnectionConfigEntity config, ApiConnectionEntity api) {
+    private PullTestResponse executeHttpTest(String endpointUrl, String authType,
+                                              String username, String password,
+                                              Map<String, String> headers) {
         long start = System.currentTimeMillis();
 
         try {
-            HttpHeaders headers = new HttpHeaders();
+            HttpHeaders httpHeaders = new HttpHeaders();
 
-            if (api.getHeaders() != null) {
-                api.getHeaders().forEach(headers::set);
+            if (headers != null) {
+                headers.forEach(httpHeaders::set);
             }
 
-            if ("BASIC".equalsIgnoreCase(config.getAuthType())
-                    && api.getUsername() != null && api.getEncryptedPassword() != null) {
-                String auth = api.getUsername() + ":" + api.getEncryptedPassword();
+            if ("BASIC".equalsIgnoreCase(authType)
+                    && username != null && password != null) {
+                String auth = username + ":" + password;
                 String encoded = Base64.getEncoder().encodeToString(auth.getBytes());
-                headers.set(HttpHeaders.AUTHORIZATION, "Basic " + encoded);
+                httpHeaders.set(HttpHeaders.AUTHORIZATION, "Basic " + encoded);
             }
 
-            HttpEntity<Void> entity = new HttpEntity<>(headers);
+            HttpEntity<Void> entity = new HttpEntity<>(httpHeaders);
 
             ResponseEntity<String> response = restTemplate.exchange(
-                    URI.create(config.getEndpointUrl()),
+                    URI.create(endpointUrl),
                     HttpMethod.GET,
                     entity,
                     String.class);
@@ -195,7 +198,7 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
             }
 
             log.info("Connection test SUCCESS for endpoint={}, httpStatus={}, time={}ms",
-                    config.getEndpointUrl(), response.getStatusCode().value(), elapsed);
+                    endpointUrl, response.getStatusCode().value(), elapsed);
 
             return new PullTestResponse(
                     "SUCCESS",
@@ -209,7 +212,7 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
             long elapsed = System.currentTimeMillis() - start;
             String errorMessage = extractError(ex);
             log.warn("Connection test FAILED for endpoint={}, time={}ms: {}",
-                    config.getEndpointUrl(), elapsed, errorMessage);
+                    endpointUrl, elapsed, errorMessage);
             return new PullTestResponse(
                     "FAILED",
                     elapsed,
@@ -250,9 +253,7 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
     public WebhookTestResponse testWebhook(WebhookTestRequest request) {
         var onboardingId = onboardingLookup.requireUuid(request.onboardingId());
 
-        String webhookUrl = webhookConfigRepository.findByOnboardingId(onboardingId)
-                .map(WebhookConfigEntity::getWebhookUrl)
-                .orElse(DEFAULT_WEBHOOK_URL);
+        String webhookUrl = DEFAULT_WEBHOOK_URL;
 
         long start = System.currentTimeMillis();
         return new WebhookTestResponse(webhookUrl, true, true, System.currentTimeMillis() - start);

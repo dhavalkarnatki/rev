@@ -2,12 +2,17 @@ package com.pms.onboarding.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
@@ -17,25 +22,25 @@ import java.util.UUID;
 public class ConnectionConfigEntity {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "onboarding_id", nullable = false)
     private UUID onboardingId;
 
-    @Column(name = "connection_type")
+    @Column(name = "connection_type", nullable = false, length = 20)
     private String connectionType;
 
-    @Column(name = "auth_type")
-    private String authType;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "connection_config")
+    private Map<String, Object> connectionConfig;
 
-    @Column(name = "endpoint_url")
-    private String endpointUrl;
-
-    @Column(name = "connection_timeout")
-    private Integer connectionTimeout;
-
+    @Column(length = 50)
     private String status;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at")
     private Instant createdAt;
+
+    @Column(name = "updated_at")
+    private Instant updatedAt;
 }

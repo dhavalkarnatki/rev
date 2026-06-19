@@ -1,6 +1,7 @@
 package com.pms.onboarding.service.impl;
 
 import com.pms.onboarding.dto.response.SampleFileUploadResponse;
+import com.pms.onboarding.exception.BusinessException;
 import com.pms.onboarding.model.OnboardingEntity;
 import com.pms.onboarding.model.UploadedFileEntity;
 import com.pms.onboarding.repository.UploadedFileJpaRepository;
@@ -13,11 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.pms.onboarding.exception.BusinessException;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
@@ -40,22 +37,25 @@ public class SampleFileServiceImpl implements SampleFileService {
         }
 
         OnboardingEntity onboarding = onboardingLookup.requireByIdentifier(onboardingId);
-        log.info("Uploading sample file: onboardingCode={}, fileName={}, fileType={}, type={}, size={}",
-                onboarding.getOnboardingCode(), file.getOriginalFilename(), fileType, type, file.getSize());
+        log.info("Uploading sample file: onboardingId={}, fileName={}, fileType={}, type={}, size={}",
+                onboarding.getId(), file.getOriginalFilename(), fileType, type, file.getSize());
 
         UUID fileId = UUID.randomUUID();
-        String storagePath = storeFile(onboarding.getOnboardingCode(), type, file);
 
         UploadedFileEntity entity = new UploadedFileEntity();
         entity.setId(fileId);
         entity.setOnboardingId(onboarding.getId());
-        entity.setFileName(file.getOriginalFilename());
-        entity.setFileType(fileType);
-        entity.setStoragePath(storagePath);
-        entity.setUploadedAt(Instant.now());
+        entity.setRawFileName(file.getOriginalFilename());
+        entity.setRawFileType(fileType);
+        try {
+            entity.setRawFile(file.getBytes());
+        } catch (IOException ex) {
+            log.error("Failed to read uploaded file", ex);
+            throw new IllegalStateException("Failed to read uploaded file", ex);
+        }
         uploadedFileRepository.save(entity);
 
-        log.info("Sample file saved: fileId={}, storagePath={}", fileId, storagePath);
+        log.info("Sample file saved: fileId={}", fileId);
 
         return new SampleFileUploadResponse(
                 fileId.toString(),
@@ -70,18 +70,5 @@ public class SampleFileServiceImpl implements SampleFileService {
             return (int) Math.max(1, fileSize / 167);
         }
         return 0;
-    }
-
-    private String storeFile(String onboardingCode, String type, MultipartFile file) {
-        Path destination = Path.of("./uploads", onboardingCode, type, file.getOriginalFilename());
-        try {
-            Files.createDirectories(destination.getParent());
-            file.transferTo(destination);
-            log.debug("File stored at: {}", destination);
-            return destination.toString();
-        } catch (IOException ex) {
-            log.error("Failed to store file: {}", destination, ex);
-            throw new IllegalStateException("Failed to store uploaded file", ex);
-        }
     }
 }

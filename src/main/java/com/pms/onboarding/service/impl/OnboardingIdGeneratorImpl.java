@@ -20,7 +20,7 @@ public class OnboardingIdGeneratorImpl implements OnboardingIdGenerator {
 
     @Override
     public String generate(long sequence) {
-        String code = prefix + (1000 + sequence);
+        String code = prefix + String.format("%04d", sequence);
         log.debug("Generated onboarding code: {}", code);
         return code;
     }

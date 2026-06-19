@@ -1,94 +1,113 @@
+CREATE TABLE users (
+    id UUID PRIMARY KEY,
+
+    username VARCHAR(100) NOT NULL UNIQUE,
+
+    email VARCHAR(255) NOT NULL UNIQUE,
+
+    password VARCHAR(255) NOT NULL,
+
+    first_name VARCHAR(100),
+
+    last_name VARCHAR(100),
+
+    role VARCHAR(50),
+
+    status VARCHAR(20) DEFAULT 'ACTIVE',
+
+    last_login TIMESTAMP,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE onboarding (
-    id              UUID PRIMARY KEY,
-    onboarding_code VARCHAR(20)  NOT NULL UNIQUE,
-    customer_name   VARCHAR(255),
-    vendor_name     VARCHAR(255),
-    assigned_user   VARCHAR(255),
-    go_live_date    DATE,
-    status          VARCHAR(50)  NOT NULL,
-    description     TEXT,
-    created_by      VARCHAR(255),
-    created_at      TIMESTAMP    NOT NULL,
-    updated_at      TIMESTAMP    NOT NULL
+    id UUID PRIMARY KEY,
+
+    customer_name VARCHAR(255) NOT NULL,
+
+    vendor_name VARCHAR(255) NOT NULL,
+
+    assigned_user_id UUID,
+
+    onboarding_code VARCHAR(20) NOT NULL UNIQUE,
+
+    go_live_date DATE,
+
+    status VARCHAR(50) NOT NULL,
+
+    current_step VARCHAR(50) DEFAULT 'SECTION_A',
+
+    frequency VARCHAR(50),
+
+    historical_required BOOLEAN DEFAULT FALSE,
+
+    historical_sync_duration INTEGER,
+
+    data_types JSONB DEFAULT '[]'::jsonb,
+
+    created_by UUID NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_onboarding_assigned_user
+        FOREIGN KEY (assigned_user_id)
+        REFERENCES users(id),
+
+    CONSTRAINT fk_onboarding_created_by
+        FOREIGN KEY (created_by)
+        REFERENCES users(id)
 );
 
 CREATE TABLE connection_config (
-    id              UUID PRIMARY KEY,
-    onboarding_id   UUID         NOT NULL REFERENCES onboarding(id),
-    connection_type VARCHAR(20),
-    auth_type       VARCHAR(50),
-    endpoint_url    TEXT,
-    status          VARCHAR(50),
-    created_at      TIMESTAMP    NOT NULL
-);
+    id UUID PRIMARY KEY,
 
-CREATE TABLE api_connection (
-    id                  UUID PRIMARY KEY,
-    connection_id       UUID NOT NULL REFERENCES connection_config(id),
-    username            VARCHAR(255),
-    encrypted_password  TEXT,
-    headers             JSONB
-);
+    onboarding_id UUID NOT NULL,
 
-CREATE TABLE webhook_config (
-    id                  UUID PRIMARY KEY,
-    onboarding_id       UUID NOT NULL REFERENCES onboarding(id),
-    webhook_url         TEXT,
-    auth_method         VARCHAR(50),
-    username            VARCHAR(255),
-    encrypted_password  TEXT
-);
+    connection_type VARCHAR(20) NOT NULL,
 
-CREATE TABLE ftp_config (
-    id                  UUID PRIMARY KEY,
-    onboarding_id       UUID NOT NULL REFERENCES onboarding(id),
-    host                VARCHAR(255),
-    port                INTEGER,
-    username            VARCHAR(255),
-    encrypted_password  TEXT,
-    folder_path         TEXT,
-    file_format         VARCHAR(50),
-    frequency           VARCHAR(50)
-);
+    connection_config JSON,
 
-CREATE TABLE data_config (
-    id                  UUID PRIMARY KEY,
-    onboarding_id       UUID    NOT NULL REFERENCES onboarding(id),
-    frequency           VARCHAR(50),
-    historical_required BOOLEAN NOT NULL DEFAULT FALSE
+    status VARCHAR(50),
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_connection_onboarding
+        FOREIGN KEY (onboarding_id)
+        REFERENCES onboarding(id)
 );
 
 CREATE TABLE uploaded_file (
-    id              UUID PRIMARY KEY,
-    onboarding_id   UUID         NOT NULL REFERENCES onboarding(id),
-    file_name       VARCHAR(255) NOT NULL,
-    file_type       VARCHAR(20),
-    storage_path    TEXT,
-    uploaded_at     TIMESTAMP    NOT NULL
+    id UUID PRIMARY KEY,
+
+    onboarding_id UUID NOT NULL,
+
+    raw_file_name VARCHAR(255) NOT NULL,
+
+    raw_file_type VARCHAR(20) NOT NULL,
+
+    uploaded_by UUID,
+
+    raw_file BYTEA,
+
+    mapping_file BYTEA,
+
+    inbound_file BYTEA,
+
+    CONSTRAINT fk_uploaded_file_onboarding
+        FOREIGN KEY (onboarding_id)
+        REFERENCES onboarding(id),
+
+    CONSTRAINT fk_uploaded_file_user
+        FOREIGN KEY (uploaded_by)
+        REFERENCES users(id)
 );
 
-CREATE TABLE field_mapping (
-    id              UUID PRIMARY KEY,
-    onboarding_id   UUID         NOT NULL REFERENCES onboarding(id),
-    input_field     VARCHAR(255) NOT NULL,
-    output_field    VARCHAR(255) NOT NULL,
-    confidence      NUMERIC(5, 2),
-    source          VARCHAR(50),
-    created_at      TIMESTAMP    NOT NULL,
-    updated_at      TIMESTAMP    NOT NULL
-);
-
-CREATE TABLE processing_job (
-    id                  UUID PRIMARY KEY,
-    onboarding_id       UUID   NOT NULL REFERENCES onboarding(id),
-    job_type            VARCHAR(50),
-    status              VARCHAR(50),
-    records_processed   BIGINT NOT NULL DEFAULT 0,
-    error_count         BIGINT NOT NULL DEFAULT 0,
-    started_at          TIMESTAMP,
-    completed_at        TIMESTAMP
-);
 CREATE INDEX idx_onboarding_status ON onboarding(status);
 CREATE INDEX idx_connection_config_onboarding ON connection_config(onboarding_id);
-CREATE INDEX idx_field_mapping_onboarding ON field_mapping(onboarding_id);
 CREATE INDEX idx_uploaded_file_onboarding ON uploaded_file(onboarding_id);
