@@ -50,6 +50,12 @@ public class ConnectionTestController {
         return ApiResponse.success(connectionTestService.testPullConnectionByOnboarding(id));
     }
 
+    @PostMapping("/{id}/ftp/test")
+    public ApiResponse<FtpTestResponse> testFtpByOnboarding(@PathVariable String id) {
+        log.info("testFtpByOnboarding: id={}", id);
+        return ApiResponse.success(connectionTestService.testFtpByOnboarding(id));
+    }
+
     @PostMapping("/webhook/test")
     public ApiResponse<WebhookTestResponse> testWebhook(@Valid @RequestBody WebhookTestRequest request) {
         log.info("testWebhook: onboardingId={}", request.onboardingId());

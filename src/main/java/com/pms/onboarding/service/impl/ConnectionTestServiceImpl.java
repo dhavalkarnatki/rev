@@ -380,4 +380,38 @@ public class ConnectionTestServiceImpl implements ConnectionTestService {
     public FtpTestResponse testFtp(FtpTestRequest request) {
         return new FtpTestResponse("SUCCESS", true, true, false, 25);
     }
+
+    @Override
+    public FtpTestResponse testFtpByOnboarding(String onboardingId) {
+        UUID id = onboardingLookup.requireUuid(onboardingId);
+
+        ConnectionConfigEntity config = connectionConfigRepository.findByOnboardingId(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ConnectionConfig", onboardingId));
+
+        Map<String, Object> cfg = config.getConnectionConfig();
+        if (cfg == null) {
+            throw new BusinessException("MISSING_CONFIG", "No connection configuration found");
+        }
+
+        String host = (String) cfg.get("host");
+        Integer port = null;
+        if (cfg.get("port") instanceof Number) {
+            port = ((Number) cfg.get("port")).intValue();
+        }
+        String protocol = (String) cfg.get("protocol");
+        String username = (String) cfg.get("username");
+        String password = (String) cfg.get("password");
+        String folderPath = cfg.get("folderPath") != null ? (String) cfg.get("folderPath") : "/";
+
+        if (host == null) {
+            throw new BusinessException("INVALID_CONFIG", "Host is missing in FTP config");
+        }
+        if (port == null) {
+            if ("SFTP".equalsIgnoreCase(protocol)) port = 22; else port = 21;
+        }
+
+        // Build FtpTestRequest and delegate to existing testFtp
+        FtpTestRequest req = new FtpTestRequest(host, port, protocol, username, password, folderPath);
+        return testFtp(req);
+    }
 }

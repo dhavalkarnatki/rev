@@ -27,4 +27,6 @@ public interface ConnectionTestService {
     WebhookTestResponse testWebhook(WebhookTestRequest request);
 
     FtpTestResponse testFtp(FtpTestRequest request);
+
+    FtpTestResponse testFtpByOnboarding(String onboardingId);
 }
