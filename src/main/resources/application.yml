@@ -3,8 +3,8 @@ spring:
     name: pms-onboarding-service
   datasource:
     url: jdbc:postgresql://localhost:5432/pms_onboarding
-    username: pms_user
-    password: pms_password
+    username: 162821
+    password: 162821
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

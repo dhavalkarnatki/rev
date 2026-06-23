@@ -3,10 +3,12 @@ package com.pms.onboarding.controller;
 import com.pms.onboarding.dto.ApiResponse;
 import com.pms.onboarding.dto.request.AddPullConnectionRequest;
 import com.pms.onboarding.dto.request.FtpTestRequest;
+import com.pms.onboarding.dto.request.AddFtpConnectionRequest;
 import com.pms.onboarding.dto.request.PullTestRequest;
 import com.pms.onboarding.dto.request.WebhookTestRequest;
 import com.pms.onboarding.dto.response.AddPullConnectionResponse;
 import com.pms.onboarding.dto.response.FtpTestResponse;
+import com.pms.onboarding.dto.response.AddFtpConnectionResponse;
 import com.pms.onboarding.dto.response.PullTestResponse;
 import com.pms.onboarding.dto.response.WebhookTestResponse;
 import com.pms.onboarding.service.ConnectionTestService;
@@ -58,5 +60,17 @@ public class ConnectionTestController {
     public ApiResponse<FtpTestResponse> testFtp(@Valid @RequestBody FtpTestRequest request) {
         log.info("testFtp: host={}", request.host());
         return ApiResponse.success(connectionTestService.testFtp(request));
+    }
+
+    @PostMapping("/ftp/add")
+    public ApiResponse<AddFtpConnectionResponse> addFtpConnection(@Valid @RequestBody AddFtpConnectionRequest request) {
+        log.info("addFtpConnection: onboardingId={}, host={}, protocol={}", request.onboardingId(), request.host(), request.protocol());
+        return ApiResponse.success(connectionTestService.addFtpConnection(request));
+    }
+
+    @PutMapping("/ftp/update")
+    public ApiResponse<AddFtpConnectionResponse> updateFtpConnection(@Valid @RequestBody AddFtpConnectionRequest request) {
+        log.info("updateFtpConnection: onboardingId={}, host={}, protocol={}", request.onboardingId(), request.host(), request.protocol());
+        return ApiResponse.success(connectionTestService.updateFtpConnection(request));
     }
 }

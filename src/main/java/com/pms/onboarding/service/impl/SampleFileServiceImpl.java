@@ -40,10 +40,7 @@ public class SampleFileServiceImpl implements SampleFileService {
         log.info("Uploading sample file: onboardingId={}, fileName={}, fileType={}, type={}, size={}",
                 onboarding.getId(), file.getOriginalFilename(), fileType, type, file.getSize());
 
-        UUID fileId = UUID.randomUUID();
-
         UploadedFileEntity entity = new UploadedFileEntity();
-        entity.setId(fileId);
         entity.setOnboardingId(onboarding.getId());
         entity.setRawFileName(file.getOriginalFilename());
         entity.setRawFileType(fileType);
@@ -53,12 +50,12 @@ public class SampleFileServiceImpl implements SampleFileService {
             log.error("Failed to read uploaded file", ex);
             throw new IllegalStateException("Failed to read uploaded file", ex);
         }
-        uploadedFileRepository.save(entity);
+        UploadedFileEntity savedEntity = uploadedFileRepository.save(entity);
 
-        log.info("Sample file saved: fileId={}", fileId);
+        log.info("Sample file saved: fileId={}", savedEntity.getId());
 
         return new SampleFileUploadResponse(
-                fileId.toString(),
+                savedEntity.getId().toString(),
                 file.getOriginalFilename(),
                 estimateRecordCount(fileType, file.getSize()),
                 file.getSize()

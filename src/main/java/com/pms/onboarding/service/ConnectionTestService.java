@@ -6,12 +6,17 @@ import com.pms.onboarding.dto.request.PullTestRequest;
 import com.pms.onboarding.dto.request.WebhookTestRequest;
 import com.pms.onboarding.dto.response.AddPullConnectionResponse;
 import com.pms.onboarding.dto.response.FtpTestResponse;
+import com.pms.onboarding.dto.response.AddFtpConnectionResponse;
 import com.pms.onboarding.dto.response.PullTestResponse;
 import com.pms.onboarding.dto.response.WebhookTestResponse;
 
 public interface ConnectionTestService {
 
     AddPullConnectionResponse addPullConnection(AddPullConnectionRequest request);
+
+    AddFtpConnectionResponse addFtpConnection(com.pms.onboarding.dto.request.AddFtpConnectionRequest request);
+
+    AddFtpConnectionResponse updateFtpConnection(com.pms.onboarding.dto.request.AddFtpConnectionRequest request);
 
     AddPullConnectionResponse updatePullConnection(AddPullConnectionRequest request);
 
