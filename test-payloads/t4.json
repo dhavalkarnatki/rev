@@ -1,0 +1,9 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://postman-echo.com/headers",
+  "authenticationType": "CUSTOM_SIGNATURE",
+  "signatureAccessKey": "my-client-id",
+  "signatureSecretKey": "my-secret-key",
+  "signatureAlgorithm": "HMAC-SHA256",
+  "connectionTimeout": 30
+}

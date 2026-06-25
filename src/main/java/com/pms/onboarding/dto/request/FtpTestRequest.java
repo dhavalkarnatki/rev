@@ -7,7 +7,8 @@ public record FtpTestRequest(
         @NotBlank String host,
         @NotNull Integer port,
         @NotBlank String protocol,
-        @NotBlank String username,
-        @NotBlank String password,
-        @NotBlank String folderPath
+        String username,
+        String password,
+        String privateKey,
+        String folderPath
 ) {}

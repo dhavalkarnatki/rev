@@ -1,0 +1,6 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://api.publicapis.org/entries",
+  "authenticationType": "NONE",
+  "connectionTimeout": 30
+}

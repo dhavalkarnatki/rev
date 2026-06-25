@@ -1,0 +1,10 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://api.github.com",
+  "authenticationType": "NONE",
+  "headers": {
+    "Authorization": "Bearer github_pat_invalid_test_token",
+    "Accept": "application/vnd.github.v3+json"
+  },
+  "connectionTimeout": 30
+}

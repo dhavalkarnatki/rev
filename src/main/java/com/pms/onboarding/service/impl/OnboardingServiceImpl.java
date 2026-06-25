@@ -7,6 +7,7 @@ import com.pms.onboarding.dto.request.UpdateBasicInfoRequest;
 import com.pms.onboarding.dto.response.CreateOnboardingResponse;
 import com.pms.onboarding.dto.response.DataDetailsResponse;
 import com.pms.onboarding.dto.response.OnboardingDetailResponse;
+import com.pms.onboarding.dto.response.OnboardingSummaryResponse;
 import com.pms.onboarding.dto.response.SaveDataDetailsResponse;
 import com.pms.onboarding.model.OnboardingEntity;
 import com.pms.onboarding.model.UserEntity;
@@ -46,8 +47,7 @@ public class OnboardingServiceImpl implements OnboardingService {
         log.info("Creating onboarding: customer={}, vendor={}, code={}",
                 request.customerName(), request.vendorName(), onboardingCode);
 
-        // Look up user UUID by username
-        UUID createdByUserId = SYSTEM_ADMIN_UUID.equals("") ? null : UUID.fromString(SYSTEM_ADMIN_UUID);
+        UUID createdByUserId = UUID.fromString(SYSTEM_ADMIN_UUID);
 
         if (request.username() != null && !request.username().isEmpty()) {
             var user = userRepository.findByUsername(request.username());
@@ -139,6 +139,18 @@ public class OnboardingServiceImpl implements OnboardingService {
                 onboarding.getHistoricalRequired(),
                 onboarding.getHistoricalSyncDuration()
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OnboardingSummaryResponse> getAllOnboardings() {
+        return onboardingRepository.findAll().stream()
+                .map(o -> new OnboardingSummaryResponse(
+                        o.getOnboardingCode(),
+                        o.getCurrentStep(),
+                        o.getStatus().name()
+                ))
+                .toList();
     }
 
 }

@@ -1,0 +1,6 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://jsonplaceholder.typicode.com/posts/1",
+  "authenticationType": "NONE",
+  "connectionTimeout": 30
+}

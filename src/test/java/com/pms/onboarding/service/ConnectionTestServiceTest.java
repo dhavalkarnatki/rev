@@ -6,7 +6,7 @@ import com.pms.onboarding.exception.BusinessException;
 import com.pms.onboarding.exception.ResourceNotFoundException;
 import com.pms.onboarding.model.ConnectionConfigEntity;
 import com.pms.onboarding.repository.ConnectionConfigJpaRepository;
-import com.pms.onboarding.service.impl.ConnectionTestServiceImpl;
+import com.pms.onboarding.service.impl.PullConnectionServiceImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,13 +42,13 @@ class ConnectionTestServiceTest {
 
     private MockRestServiceServer mockServer;
 
-    private ConnectionTestService service;
+    private PullConnectionService service;
 
     @BeforeEach
     void setUp() {
         restTemplate = new RestTemplate();
         mockServer = MockRestServiceServer.bindTo(restTemplate).build();
-        service = new ConnectionTestServiceImpl(
+        service = new PullConnectionServiceImpl(
                 onboardingLookup, connectionConfigRepository, restTemplate
         );
     }
@@ -58,9 +58,13 @@ class ConnectionTestServiceTest {
         mockServer.verify();
     }
 
+    private PullTestRequest basicReq(String url, String authType, String user, String pass) {
+        return new PullTestRequest(url, authType, user, pass, null, null, null, null, null, null, null, null, null, null, null, null, null, 30);
+    }
+
     @Test
     void testPullConnection_WithValidBasicAuth_ShouldReturnSuccess() {
-        var request = new PullTestRequest("https://api.com", "BASIC", "user", "pass", null, 30);
+        var request = basicReq("https://api.com", "BASIC", "user", "pass");
 
         mockServer.expect(requestTo("https://api.com"))
                 .andExpect(method(HttpMethod.GET))
@@ -76,7 +80,7 @@ class ConnectionTestServiceTest {
 
     @Test
     void testPullConnection_WithBasicAuthMissingUsername_ShouldThrow() {
-        var request = new PullTestRequest("https://api.com", "BASIC", null, "pass", null, 30);
+        var request = basicReq("https://api.com", "BASIC", null, "pass");
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> service.testPullConnection(request));
@@ -85,7 +89,7 @@ class ConnectionTestServiceTest {
 
     @Test
     void testPullConnection_WithBasicAuthMissingPassword_ShouldThrow() {
-        var request = new PullTestRequest("https://api.com", "BASIC", "user", null, null, 30);
+        var request = basicReq("https://api.com", "BASIC", "user", null);
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> service.testPullConnection(request));
@@ -94,7 +98,7 @@ class ConnectionTestServiceTest {
 
     @Test
     void testPullConnection_WithNonBasicAuth_ShouldNotValidateCredentials() {
-        var request = new PullTestRequest("https://api.com", "OAUTH", null, null, null, 30);
+        var request = basicReq("https://api.com", "OAUTH", null, null);
 
         mockServer.expect(requestTo("https://api.com"))
                 .andExpect(method(HttpMethod.GET))
@@ -107,7 +111,7 @@ class ConnectionTestServiceTest {
 
     @Test
     void testPullConnection_WithNullAuthType_ShouldNotValidateCredentials() {
-        var request = new PullTestRequest("https://api.com", null, null, null, null, 30);
+        var request = basicReq("https://api.com", null, null, null);
 
         mockServer.expect(requestTo("https://api.com"))
                 .andExpect(method(HttpMethod.GET))

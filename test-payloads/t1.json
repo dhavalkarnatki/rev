@@ -1,0 +1,8 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://httpbin.org/basic-auth/user/pass",
+  "authenticationType": "BASIC",
+  "username": "user",
+  "password": "wrongpass",
+  "connectionTimeout": 30
+}

@@ -7,8 +7,11 @@ import com.pms.onboarding.dto.request.UpdateBasicInfoRequest;
 import com.pms.onboarding.dto.response.CreateOnboardingResponse;
 import com.pms.onboarding.dto.response.DataDetailsResponse;
 import com.pms.onboarding.dto.response.OnboardingDetailResponse;
+import com.pms.onboarding.dto.response.OnboardingSummaryResponse;
 import com.pms.onboarding.dto.response.SaveDataDetailsResponse;
 import com.pms.onboarding.service.OnboardingService;
+
+import java.util.List;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -38,6 +41,12 @@ public class OnboardingController {
             @Valid @RequestBody CreateOnboardingRequest request) {
         log.info("createOnboarding: customer={}, vendor={}", request.customerName(), request.vendorName());
         return ApiResponse.success(onboardingService.createOnboarding(request));
+    }
+
+    @GetMapping
+    public ApiResponse<List<OnboardingSummaryResponse>> getAllOnboardings() {
+        log.info("getAllOnboardings");
+        return ApiResponse.success(onboardingService.getAllOnboardings());
     }
 
     @GetMapping("/{id}")

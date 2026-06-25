@@ -1,0 +1,7 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://api.github.com/user",
+  "authenticationType": "BEARER_TOKEN",
+  "bearerToken": "invalid-token-12345",
+  "connectionTimeout": 30
+}

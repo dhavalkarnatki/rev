@@ -3,7 +3,9 @@ package com.pms.onboarding.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pms.onboarding.dto.request.AddPullConnectionRequest;
 import com.pms.onboarding.dto.response.AddPullConnectionResponse;
-import com.pms.onboarding.service.ConnectionTestService;
+import com.pms.onboarding.service.FtpConnectionService;
+import com.pms.onboarding.service.PullConnectionService;
+import com.pms.onboarding.service.PushConnectionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -31,7 +33,13 @@ class ConnectionTestControllerTest {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private ConnectionTestService connectionTestService;
+    private FtpConnectionService ftpConnectionService;
+
+    @MockitoBean
+    private PullConnectionService pullConnectionService;
+
+    @MockitoBean
+    private PushConnectionService pushConnectionService;
 
     @Test
     void addPullConnection_ShouldReturn200_WhenValidRequest() throws Exception {
@@ -47,7 +55,7 @@ class ConnectionTestControllerTest {
                 UUID.randomUUID().toString(), "ONB-1001",
                 "https://api.com", "BASIC", "CONFIGURED");
 
-        when(connectionTestService.addPullConnection(any(AddPullConnectionRequest.class))).thenReturn(response);
+        when(pullConnectionService.addPullConnection(any(AddPullConnectionRequest.class))).thenReturn(response);
 
         mockMvc.perform(post("/api/v1/onboardings/pull/add")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -85,7 +93,7 @@ class ConnectionTestControllerTest {
                 UUID.randomUUID().toString(), "ONB-1001",
                 "https://api.com", "BASIC", "CONFIGURED");
 
-        when(connectionTestService.addPullConnection(any(AddPullConnectionRequest.class))).thenReturn(response);
+        when(pullConnectionService.addPullConnection(any(AddPullConnectionRequest.class))).thenReturn(response);
 
         mockMvc.perform(post("/api/v1/onboardings/pull/add")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -98,7 +106,7 @@ class ConnectionTestControllerTest {
     void testPullConnectionByOnboarding_ShouldReturn200_WhenValidId() throws Exception {
         var response = new com.pms.onboarding.dto.response.PullTestResponse("SUCCESS", 150L, 200, 50, null);
 
-        when(connectionTestService.testPullConnectionByOnboarding(eq("ONB-1001"))).thenReturn(response);
+        when(pullConnectionService.testPullConnectionByOnboarding(eq("ONB-1001"))).thenReturn(response);
 
         mockMvc.perform(post("/api/v1/onboardings/ONB-1001/pull/test"))
                 .andExpect(status().isOk())
@@ -109,7 +117,7 @@ class ConnectionTestControllerTest {
 
     @Test
     void testPullConnectionByOnboarding_ShouldReturn404_WhenOnboardingNotFound() throws Exception {
-        when(connectionTestService.testPullConnectionByOnboarding(eq("NONEXISTENT")))
+        when(pullConnectionService.testPullConnectionByOnboarding(eq("NONEXISTENT")))
                 .thenThrow(new com.pms.onboarding.exception.ResourceNotFoundException("Onboarding", "NONEXISTENT"));
 
         mockMvc.perform(post("/api/v1/onboardings/NONEXISTENT/pull/test"))
@@ -120,7 +128,7 @@ class ConnectionTestControllerTest {
 
     @Test
     void testPullConnectionByOnboarding_ShouldReturn404_WhenConnectionConfigMissing() throws Exception {
-        when(connectionTestService.testPullConnectionByOnboarding(eq("ONB-2000")))
+        when(pullConnectionService.testPullConnectionByOnboarding(eq("ONB-2000")))
                 .thenThrow(new com.pms.onboarding.exception.ResourceNotFoundException("ConnectionConfig", "ONB-2000"));
 
         mockMvc.perform(post("/api/v1/onboardings/ONB-2000/pull/test"))

@@ -1,0 +1,7 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://postman-echo.com/headers",
+  "authenticationType": "BEARER_TOKEN",
+  "bearerToken": "my-jwt-token-123",
+  "connectionTimeout": 30
+}

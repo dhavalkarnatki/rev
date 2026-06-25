@@ -1,0 +1,9 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://api.github.com/repos/opencode-ai/opencode",
+  "authenticationType": "NONE",
+  "headers": {
+    "Accept": "application/vnd.github.v3+json"
+  },
+  "connectionTimeout": 30
+}

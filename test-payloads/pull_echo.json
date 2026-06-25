@@ -1,0 +1,8 @@
+{
+  "onboardingId": "ONB-0001",
+  "endpointUrl": "https://postman-echo.com/headers",
+  "authenticationType": "API_KEY",
+  "apiKey": "my-secret-key-xyz",
+  "apiKeyHeaderName": "X-Api-Key",
+  "connectionTimeout": 30
+}

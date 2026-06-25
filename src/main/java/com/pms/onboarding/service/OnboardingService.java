@@ -6,7 +6,10 @@ import com.pms.onboarding.dto.request.UpdateBasicInfoRequest;
 import com.pms.onboarding.dto.response.CreateOnboardingResponse;
 import com.pms.onboarding.dto.response.DataDetailsResponse;
 import com.pms.onboarding.dto.response.OnboardingDetailResponse;
+import com.pms.onboarding.dto.response.OnboardingSummaryResponse;
 import com.pms.onboarding.dto.response.SaveDataDetailsResponse;
+
+import java.util.List;
 
 public interface OnboardingService {
 
@@ -19,4 +22,6 @@ public interface OnboardingService {
     SaveDataDetailsResponse saveDataDetails(String onboardingId, SaveDataDetailsRequest request);
 
     DataDetailsResponse getDataDetails(String onboardingId);
+
+    List<OnboardingSummaryResponse> getAllOnboardings();
 }
