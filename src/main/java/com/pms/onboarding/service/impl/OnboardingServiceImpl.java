@@ -9,7 +9,9 @@ import com.pms.onboarding.dto.response.DataDetailsResponse;
 import com.pms.onboarding.dto.response.OnboardingDetailResponse;
 import com.pms.onboarding.dto.response.SaveDataDetailsResponse;
 import com.pms.onboarding.model.OnboardingEntity;
+import com.pms.onboarding.model.UserEntity;
 import com.pms.onboarding.repository.OnboardingJpaRepository;
+import com.pms.onboarding.repository.UserJpaRepository;
 import com.pms.onboarding.service.OnboardingIdGenerator;
 import com.pms.onboarding.service.OnboardingLookupService;
 import com.pms.onboarding.service.OnboardingService;
@@ -28,8 +30,10 @@ import java.util.UUID;
 public class OnboardingServiceImpl implements OnboardingService {
 
     private static final Logger log = LoggerFactory.getLogger(OnboardingServiceImpl.class);
+    private static final String SYSTEM_ADMIN_UUID = "00000000-0000-0000-0000-000000000001";
 
     private final OnboardingJpaRepository onboardingRepository;
+    private final UserJpaRepository userRepository;
     private final OnboardingIdGenerator idGenerator;
     private final OnboardingLookupService onboardingLookup;
 
@@ -42,21 +46,37 @@ public class OnboardingServiceImpl implements OnboardingService {
         log.info("Creating onboarding: customer={}, vendor={}, code={}",
                 request.customerName(), request.vendorName(), onboardingCode);
 
+        // Look up user UUID by username
+        UUID createdByUserId = SYSTEM_ADMIN_UUID.equals("") ? null : UUID.fromString(SYSTEM_ADMIN_UUID);
+
+        if (request.username() != null && !request.username().isEmpty()) {
+            var user = userRepository.findByUsername(request.username());
+            if (user.isPresent()) {
+                createdByUserId = user.get().getId();
+                log.info("User found for username={}: id={}", request.username(), createdByUserId);
+            } else {
+                log.warn("User not found for username={}, using system admin", request.username());
+                createdByUserId = UUID.fromString(SYSTEM_ADMIN_UUID);
+            }
+        } else {
+            createdByUserId = UUID.fromString(SYSTEM_ADMIN_UUID);
+        }
+
         OnboardingEntity onboarding = OnboardingEntity.builder()
                 .customerName(request.customerName())
                 .vendorName(request.vendorName())
                 .onboardingCode(onboardingCode)
-                .assignedUserId(request.assignedUserId() != null ? UUID.fromString(request.assignedUserId()) : null)
+                .assignedUserId(null)
                 .goLiveDate(request.goLiveDate())
                 .status(OnboardingStatus.DRAFT)
                 .currentStep("SECTION_A")
-                .createdBy(request.assignedUserId() != null ? UUID.fromString(request.assignedUserId()) : null)
+                .createdBy(createdByUserId)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
 
         OnboardingEntity saved = onboardingRepository.save(onboarding);
-        log.info("Onboarding created: code={}, id={}", saved.getOnboardingCode(), saved.getId());
+        log.info("Onboarding created: code={}, id={}, createdBy={}", saved.getOnboardingCode(), saved.getId(), createdByUserId);
 
         return new CreateOnboardingResponse(
                 saved.getOnboardingCode(),

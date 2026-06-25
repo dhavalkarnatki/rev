@@ -1,0 +1,193 @@
+SPA RESERVATION XSLT ADAPTATION RULES
+
+These rules guide the AI in adapting the generic SPA XSLT template to work with
+different source JSON structures. Follow these rules exactly.
+
+================================================================================
+OUTPUT STRUCTURE RULES
+================================================================================
+
+CRITICAL: The reservationMessage template MUST wrap each record in this envelope:
+  <map>                                            ← outer wrapper per record
+    <map key="spaReservationUpdatedEvent">
+      <map key="spaReservation">
+        ... all fields here ...
+      </map>
+    </map>
+  </map>
+
+Do NOT omit the spaReservationUpdatedEvent / spaReservation wrapper — the downstream
+consumer requires this exact nesting.
+
+================================================================================
+STATUS CODE MAPPING RULES
+================================================================================
+
+Map source status to SPA_RESERVATION_STATUS_CODE_* enum values:
+
+  Source value         → Target enum
+  ────────────────────────────────────────────────────────────
+  "definite"           → SPA_RESERVATION_STATUS_CODE_RESERVED
+  "reserved"           → SPA_RESERVATION_STATUS_CODE_RESERVED
+  "check in"           → SPA_RESERVATION_STATUS_CODE_CHECKED_IN
+  "check out"          → SPA_RESERVATION_STATUS_CODE_CHECKED_OUT
+  "cancelled"          → SPA_RESERVATION_STATUS_CODE_CANCELED
+  "canceled"           → SPA_RESERVATION_STATUS_CODE_CANCELED
+  (anything else)      → SPA_RESERVATION_STATUS_CODE_RESERVED
+
+Common source field names: reservation_status, status, statusCode, spa_status
+
+Use a full xsl:choose block to cover all cases. Example:
+  <xsl:variable name="reservationStatus">
+    <xsl:choose>
+      <xsl:when test="$reservationData/fn:string[@key='reservation_status'] = 'check out'">
+        <xsl:value-of select="'SPA_RESERVATION_STATUS_CODE_CHECKED_OUT'"/>
+      </xsl:when>
+      <xsl:when test="$reservationData/fn:string[@key='reservation_status'] = 'check in'">
+        <xsl:value-of select="'SPA_RESERVATION_STATUS_CODE_CHECKED_IN'"/>
+      </xsl:when>
+      <xsl:when test="$reservationData/fn:string[@key='reservation_status'] = 'cancelled'
+                   or $reservationData/fn:string[@key='reservation_status'] = 'canceled'">
+        <xsl:value-of select="'SPA_RESERVATION_STATUS_CODE_CANCELED'"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="'SPA_RESERVATION_STATUS_CODE_RESERVED'"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:variable>
+
+================================================================================
+DATE FORMAT HANDLING RULES
+================================================================================
+
+The spa generic template defines fcn:get8601DateTimeZone — a function that normalises
+any ISO-like datetime to "YYYY-MM-DDTHH:mm:ss.mmmZ" (UTC).
+
+ALLOWED IN SPA TEMPLATE: fcn:get8601DateTimeZone($reservationData/fn:string[@key='fieldName'])
+
+Use fcn:get8601DateTimeZone for all datetime fields that contain a full timestamp
+(e.g. booking_date = "2025-08-20T18:07:30.007", last_updated_at = "2025-09-02T09:55:05.07").
+
+For pure date-only fields (DD/MM/YYYY or YYYY-MM-DD), use xsl:call-template formatToISO8601:
+  <xsl:call-template name="formatToISO8601">
+    <xsl:with-param name="dateTimeValue" select="$reservationData/fn:string[@key='fieldName']"/>
+  </xsl:call-template>
+
+NEVER use fcn:formatToISO8601 — only fcn:get8601DateTimeZone is defined.
+
+================================================================================
+REVENUE / MONEY FIELDS RULES
+================================================================================
+
+Revenue fields (spa_revenue, tax, required_deposit_amount, remaining_balance) are
+decimal strings like "115.00". Use the generateRevenueObject helper template:
+
+  <xsl:call-template name="generateRevenueObject">
+    <xsl:with-param name="objectName"       select="'revenueFromRateBeforeTaxes'"/>
+    <xsl:with-param name="originalUnits"    select="$reservationData/fn:string[@key='spa_revenue']"/>
+    <xsl:with-param name="originalNanos"    select="$reservationData/fn:string[@key='spa_revenue']"/>
+    <xsl:with-param name="originalCurrency">GBP</xsl:with-param>
+  </xsl:call-template>
+
+For revenueFromRateAfterTaxes, add tax to revenue:
+  <xsl:with-param name="originalUnits"
+    select="$reservationData/fn:string[@key='spa_revenue'] + $reservationData/fn:string[@key='tax']"/>
+
+The template splits the decimal automatically into units (whole part) and nanos (fractional × 10^9).
+DO NOT try to split revenue manually.
+
+================================================================================
+PROFILE / GUEST FIELDS RULES
+================================================================================
+
+Guests come from a nested profile array in the source JSON. Access them with:
+  <xsl:for-each select="$reservationData/fn:array[@key='profile']/fn:map">
+    <!-- Inside here: context = one profile map -->
+    fn:string[@key='profileId']     → guest ID
+    fn:string[@key='title']         → namePrefix
+    fn:string[@key='firstName']     → firstName
+    fn:string[@key='middleName']    → middleName (if present)
+    fn:string[@key='lastName']      → lastName
+    fn:string[@key='gender']        → gender (use generateGender template — handles M/F/Male/Female)
+    fn:string[@key='company_name']  → companyName
+    fn:string[@key='primaryLanguage'] → languages
+    fn:string[@key='SubStatus']     → subscription status (Contact = EXPLICIT_CONSENT)
+
+    Email: fn:array[@key='emailAddresses']/fn:map/fn:string[@key='emailAddress']
+    Phone: fn:array[@key='phoneNumbers']/fn:map/fn:string[@key='phoneNumber']
+    Phone type: fn:array[@key='phoneNumbers']/fn:map/fn:string[@key='phoneType']
+    Address line1: fn:array[@key='postalAddresses']/fn:map/fn:string[@key='address1']
+    City: fn:array[@key='postalAddresses']/fn:map/fn:string[@key='city']
+    Region: fn:array[@key='postalAddresses']/fn:map/fn:string[@key='state']
+    Country: fn:array[@key='postalAddresses']/fn:map/fn:string[@key='country']
+    Zip: fn:array[@key='postalAddresses']/fn:map/fn:string[@key='zipCode']
+
+Use generateGender template for gender — it handles "M"→MALE, "F"→FEMALE, "MALE"→MALE etc.
+Use generateIdProfile template for guest id objects.
+
+================================================================================
+SPA TREATMENT FIELDS RULES
+================================================================================
+
+Each source record represents ONE spa treatment. Wrap it in a spaTreatments array
+containing a single map:
+
+  <array key="spaTreatments" xmlns="http://www.w3.org/2005/xpath-functions">
+    <map>
+      ...treatment fields...
+      <array key="spaTreatmentServices">
+        <map>
+          <string key="rateCode">...</string>
+        </map>
+      </array>
+      <array key="guests">
+        ...profile-based guest maps...
+      </array>
+    </map>
+  </array>
+
+Common treatment field names: treatment_location→locationName, room_type→roomType+roomNumber,
+No_of_spa_guests→numberOfAdults, RateCode→rateCode, reservation_start_time→startAt,
+reservation_end_time→endAt.
+
+For time fields (e.g. "10:00"), append seconds to pass to fcn:get8601DateTimeZone:
+  concat($reservationData/fn:string[@key='reservation_start_time'], ':00.000')
+
+================================================================================
+NOTES RULES
+================================================================================
+
+Use generateNotes template with body and type='notes':
+  <array key="notes" xmlns="http://www.w3.org/2005/xpath-functions">
+    <xsl:call-template name="generateNotes">
+      <xsl:with-param name="body" select="$reservationData/fn:string[@key='notes']"/>
+      <xsl:with-param name="type" select="'notes'"/>
+    </xsl:call-template>
+  </array>
+
+Only emit the notes array if the source notes field is non-empty.
+
+================================================================================
+USER DEFINED FIELDS RULES
+================================================================================
+
+Use generateUserDefinedFields template for custom fields like spa_treatment_booked:
+  <array key="userDefinedFields" xmlns="http://www.w3.org/2005/xpath-functions">
+    <xsl:call-template name="generateUserDefinedFields">
+      <xsl:with-param name="name"  select="'spa_treatment_booked'"/>
+      <xsl:with-param name="value" select="$reservationData/fn:string[@key='spa_treatment_booked']"/>
+    </xsl:call-template>
+  </array>
+
+================================================================================
+SOURCE SYSTEM CONSTANTS
+================================================================================
+
+These values are hardcoded constants for the SPA domain:
+  sourceSystemType  → "SPA_RESERVATION_SOURCE_SYSTEM_TYPE_SPA_RESERVATION_SYSTEM"
+  (for profile)     → "PROFILE_SOURCE_SYSTEM_TYPE_SPA_RESERVATION_SYSTEM"
+  emailAddressTypeStrict → "PROFILE_EMAIL_ADDRESS_TYPE_UNSPECIFIED"
+  phoneNumberTechnologyTypeStrict → "PROFILE_PHONE_NUMBER_TECHNOLOGY_TYPE_UNSPECIFIED"
+
+sourceSystemVendor and sourceSystemProduct come from $remoteSystemVendor and $remoteSystemProduct
+connection variables (already defined in the generic template).

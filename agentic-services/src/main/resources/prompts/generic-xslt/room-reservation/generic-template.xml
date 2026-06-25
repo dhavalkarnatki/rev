@@ -1,0 +1,941 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:transform
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  xmlns:fn="http://www.w3.org/2005/xpath-functions"
+  xmlns:exsl="http://exslt.org/common"
+  xmlns:jolt="http://revinate.com/xslt/functions"
+  exclude-result-prefixes="xs fn exsl jolt" version="3.0">
+    <xsl:output indent="yes" method="text"/>
+    <xsl:template name="message-type">V1_ROOM_RESERVATION_EVENT</xsl:template>
+    
+    <!-- Parameters -->
+    <xsl:param name="payload"/>
+    <xsl:param name="payloadFile"/>
+    <xsl:param name="cdata"/>
+    
+    <!-- Connection data variables - Use hardcoded values for local testing -->
+    <xsl:variable name="timeZone"><xsl:value-of select="'UTC'"/></xsl:variable>
+    <xsl:variable name="connectionAccountId"><xsl:value-of select="'SIHOT'"/></xsl:variable>
+    <xsl:variable name="connectionRemoteSystemType"><xsl:value-of select="'SIHOT'"/></xsl:variable>
+    <xsl:variable name="remoteSystemVendor"><xsl:value-of select="'SIHOT-PUSH'"/></xsl:variable>
+    <xsl:variable name="remoteSystemProduct"><xsl:value-of select="'SIHOT-PUSH-PMS'"/></xsl:variable>
+    <xsl:variable name="connectionRemoteSystemVersionNumber"><xsl:value-of select="'737373'"/></xsl:variable>
+
+    <!-- Connection data variables - Dynamic values for production deployment (uncomment in test/pod)
+    <xsl:variable name="timeZone"><xsl:value-of select="jolt:cdata($cdata, '$.timeZone')"/></xsl:variable>
+    <xsl:variable name="connectionAccountId"><xsl:value-of select="jolt:cdata($cdata, '$.accountId')"/></xsl:variable>
+    <xsl:variable name="connectionRemoteSystemType"><xsl:value-of select="jolt:cdata($cdata, '$.remoteSystemType')"/></xsl:variable>
+    <xsl:variable name="remoteSystemVendor"><xsl:value-of select="jolt:cdata($cdata, '$.remoteSystemVendor')"/></xsl:variable>
+    <xsl:variable name="remoteSystemProduct"><xsl:value-of select="jolt:cdata($cdata, '$.remoteSystemProduct')"/></xsl:variable>
+    <xsl:variable name="connectionRemoteSystemVersionNumber"><xsl:value-of select="jolt:cdata($cdata, '$.remoteSystemSystemVersionNumber')"/></xsl:variable>
+    -->
+    
+    <!-- Convert JSON to XML -->
+    <xsl:variable name="jsonContent" select="if ($payloadFile != '') then unparsed-text($payloadFile) else $payload"/>
+    <xsl:variable name="resultXML" select="json-to-xml($jsonContent)"/>
+    
+    <!-- Main template -->
+    <xsl:template match="/" name="xsl:initial-template">
+        <xsl:variable name="transformedXml">
+            <array xmlns="http://www.w3.org/2005/xpath-functions">
+                <!-- PROGRAMMATIC_LOOP_INSERTION_POINT -->
+                <!-- The for-each loop will be programmatically inserted here based on JSON structure analysis -->
+                <!-- DO NOT modify this section - it will be replaced automatically -->
+            </array>
+        </xsl:variable>
+        <xsl:variable name="jsonOutput" select="xml-to-json($transformedXml, map {'indent': true()})"/>
+        <!-- Post-process to replace scientific notation with decimal notation -->
+        <xsl:variable name="step1" select="replace($jsonOutput, '(\d)\.(\d)E8', '$1$20000000')"/>
+        <xsl:variable name="step2" select="replace($step1, '(\d)\.(\d)(\d)E8', '$1$2$3000000')"/>
+        <xsl:variable name="step3" select="replace($step2, '(\d)E8', '$100000000')"/>
+        <xsl:variable name="step4" select="replace($step3, '(\d)\.(\d)E7', '$1$2000000')"/>
+        <xsl:variable name="step5" select="replace($step4, '(\d)\.(\d)(\d)E7', '$1$2$3000000')"/>
+        <xsl:variable name="step6" select="replace($step5, '(\d)E7', '$10000000')"/>
+        <xsl:variable name="step7" select="replace($step6, '(\d)\.(\d)E9', '$1$200000000')"/>
+        <xsl:variable name="step8" select="replace($step7, '(\d)\.(\d)(\d)E9', '$1$2$30000000')"/>
+        <xsl:variable name="step9" select="replace($step8, '(\d)E9', '$1000000000')"/>
+        <xsl:value-of select="$step9"/>
+    </xsl:template>
+    
+    <!-- Date formatting template -->
+    <xsl:template name="formatToISO8601">
+        <xsl:param name="dateTimeValue"/>
+        <xsl:choose>
+            <xsl:when test="contains($dateTimeValue, ' ')">
+                <!-- Format: DD/MM/YYYY HH:MM:SS -->
+                <xsl:variable name="datePart" select="substring-before($dateTimeValue, ' ')"/>
+                <xsl:variable name="timePart" select="substring-after($dateTimeValue, ' ')"/>
+                <xsl:value-of select="concat(replace($datePart, '(\d{2})/(\d{2})/(\d{4})', '$3-$2-$1'), 'T', $timePart, '.000Z')"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <!-- Format: DD/MM/YYYY -->
+                <xsl:value-of select="concat(replace($dateTimeValue, '(\d{2})/(\d{2})/(\d{4})', '$3-$2-$1'), 'T00:00:00.000Z')"/>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+    
+    <!-- Reservation message template -->
+    <xsl:template name="reservationMessage">
+        <xsl:param name="reservationData" select="."/>
+        <map xmlns="http://www.w3.org/2005/xpath-functions">
+            <map key="roomReservationUpdatedEvent" xmlns="http://www.w3.org/2005/xpath-functions">
+                <map key="roomReservation" xmlns="http://www.w3.org/2005/xpath-functions">
+                    <!-- ID -->
+                    <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <string key="accountId" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:value-of select="$connectionAccountId"/>
+                        </string>
+                        <string key="sourceSystemRoomReservationId" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:value-of select="{{SOURCE_RESERVATION_ID_PATH}}"/>
+                        </string>
+                        <number key="sourceSystemId" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:value-of select="number($connectionRemoteSystemVersionNumber)"/>
+                        </number>
+                    </map>
+                    
+                    <!-- Source System Info -->
+                    <string key="sourceSystemType" xmlns="http://www.w3.org/2005/xpath-functions">ROOM_RESERVATION_SOURCE_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM</string>
+                    <string key="sourceSystemVendor" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:value-of select="$remoteSystemVendor"/>
+                    </string>
+                    <string key="sourceSystemProduct" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:value-of select="$remoteSystemProduct"/>
+                    </string>
+                    <string key="sourceSystemLastModifiedAt" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:value-of select="{{SOURCE_LAST_MODIFIED_PATH}}"/>
+                    </string>
+                    
+                    <!-- Status -->
+                    <xsl:variable name="reservationStatus">
+                        <xsl:choose>
+                            <xsl:when test="{{SOURCE_CANCELLATION_DATE_PATH}} != '' and {{SOURCE_CANCELLATION_DATE_PATH}} != '2026-05-14'">
+                                <xsl:value-of select="'ROOM_RESERVATION_STATUS_CODE_CANCELED'"/>
+                            </xsl:when>
+                            <xsl:when test="{{SOURCE_STATUS_CODE_PATH}} = 'G' or {{SOURCE_STATUS_CODE_PATH}} = 'CHECKED_OUT' or {{SOURCE_STATUS_CODE_PATH}} = 'checked_out'">
+                                <xsl:value-of select="'ROOM_RESERVATION_STATUS_CODE_CHECKED_OUT'"/>
+                            </xsl:when>
+                            <xsl:when test="{{SOURCE_STATUS_CODE_PATH}} = 'I' or {{SOURCE_STATUS_CODE_PATH}} = 'IN_HOUSE' or {{SOURCE_STATUS_CODE_PATH}} = 'in_house'">
+                                <xsl:value-of select="'ROOM_RESERVATION_STATUS_CODE_IN_HOUSE'"/>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:value-of select="'ROOM_RESERVATION_STATUS_CODE_RESERVED'"/>
+                            </xsl:otherwise>
+                        </xsl:choose>
+                    </xsl:variable>
+                    <string key="statusCode" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:value-of select="$reservationStatus"/>
+                    </string>
+                    <string key="confirmationCode" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:value-of select="{{SOURCE_CONFIRMATION_CODE_PATH}}"/>
+                    </string>
+                    <string key="bookedAt" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:value-of select="{{SOURCE_BOOKED_AT_PATH}}"/>
+                    </string>
+                    <string key="reservationSource" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:value-of select="{{SOURCE_RESERVATION_SOURCE_PATH}}"/>
+                    </string>
+                    <string key="guaranteeCode" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:value-of select="{{SOURCE_GUARANTEE_CODE_PATH}}"/>
+                        <!-- Map from discount group or similar field -->
+                    </string>
+                    
+                    <!-- RequestedBy -->
+                    <map key="requestedBy" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <string key="accountId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                <xsl:value-of select="$connectionAccountId"/>
+                            </string>
+                            <string key="sourceSystemProfileId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                <xsl:value-of select="{{SOURCE_REQUESTED_BY_PROFILE_ID_PATH}}"/>
+                            </string>
+                            <number key="sourceSystemId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                <xsl:value-of select="number($connectionRemoteSystemVersionNumber)"/>
+                            </number>
+                        </map>
+                        <string key="firstName" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:value-of select="{{SOURCE_REQUESTED_BY_FIRST_NAME_PATH}}"/>
+                        </string>
+                        <string key="lastName" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:value-of select="{{SOURCE_REQUESTED_BY_LAST_NAME_PATH}}"/>
+                        </string>
+                        <array key="phoneNumbers" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:if test="{{SOURCE_REQUESTED_BY_PHONE_PATH}} != ''">
+                                <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <map key="phoneNumber" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <string key="phoneNumber" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_REQUESTED_BY_PHONE_PATH}}"/>
+                                            </string>
+                                        </map>
+                                    </map>
+                                    <boolean key="isPrimary" xmlns="http://www.w3.org/2005/xpath-functions">true</boolean>
+                                    <string key="phoneNumberTechnologyTypeStrict" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_PHONE_NUMBER_TECHNOLOGY_TYPE_VOICE</string>
+                                    <string key="phoneNumberLocationTypeStrict" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_PHONE_NUMBER_LOCATION_TYPE_HOME</string>
+                                </map>
+                            </xsl:if>
+                            <xsl:if test="{{SOURCE_REQUESTED_BY_MOBILE_PATH}} != ''">
+                                <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <map key="phoneNumber" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <string key="phoneNumber" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_REQUESTED_BY_MOBILE_PATH}}"/>
+                                            </string>
+                                        </map>
+                                    </map>
+                                    <boolean key="isPrimary" xmlns="http://www.w3.org/2005/xpath-functions">false</boolean>
+                                    <string key="phoneNumberTechnologyTypeStrict" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_PHONE_NUMBER_TECHNOLOGY_TYPE_VOICE</string>
+                                    <string key="phoneNumberLocationTypeStrict" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_PHONE_NUMBER_LOCATION_TYPE_MOBILE</string>
+                                </map>
+                            </xsl:if>
+                        </array>
+                        <array key="emailAddresses" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:if test="{{SOURCE_REQUESTED_BY_EMAIL_PATH}} != ''">
+                                <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <map key="emailAddress" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <string key="emailAddress" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_REQUESTED_BY_EMAIL_PATH}}"/>
+                                            </string>
+                                        </map>
+                                    </map>
+                                    <boolean key="isPrimary" xmlns="http://www.w3.org/2005/xpath-functions">true</boolean>
+                                    <string key="emailAddressTypeStrict" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_EMAIL_ADDRESS_TYPE_PERSONAL</string>
+                                </map>
+                            </xsl:if>
+                        </array>
+                        <!-- Postal Addresses -->
+                        <array key="postalAddresses" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:if test="{{SOURCE_REQUESTED_BY_STREET_PATH}} != '' or {{SOURCE_REQUESTED_BY_CITY_PATH}} != '' or {{SOURCE_REQUESTED_BY_POSTCODE_PATH}} != ''">
+                                <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <map key="postalAddress" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:if test="{{SOURCE_REQUESTED_BY_CITY_PATH}} != ''">
+                                            <string key="locality" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_REQUESTED_BY_CITY_PATH}}"/>
+                                            </string>
+                                        </xsl:if>
+                                        <xsl:if test="{{SOURCE_REQUESTED_BY_POSTCODE_PATH}} != ''">
+                                            <string key="postalCode" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_REQUESTED_BY_POSTCODE_PATH}}"/>
+                                            </string>
+                                        </xsl:if>
+                                        <xsl:if test="{{SOURCE_REQUESTED_BY_COUNTRY_PATH}} != ''">
+                                            <string key="country" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_REQUESTED_BY_COUNTRY_PATH}}"/>
+                                            </string>
+                                        </xsl:if>
+                                    </map>
+                                    <boolean key="isPrimary" xmlns="http://www.w3.org/2005/xpath-functions">true</boolean>
+                                </map>
+                            </xsl:if>
+                        </array>
+                        <!-- Social Media Accounts -->
+                        <array key="socialMediaAccounts" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:for-each select="{{SOURCE_REQUESTED_BY_SOCIAL_MEDIA_ARRAY_PATH}}">
+                                <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <string key="platform" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="{{SOURCE_SOCIAL_MEDIA_PLATFORM_PATH}}"/>
+                                    </string>
+                                    <string key="handle" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="{{SOURCE_SOCIAL_MEDIA_HANDLE_PATH}}"/>
+                                    </string>
+                                    <string key="url" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="{{SOURCE_SOCIAL_MEDIA_URL_PATH}}"/>
+                                    </string>
+                                </map>
+                            </xsl:for-each>
+                        </array>
+                        <!-- Anniversaries -->
+                        <array key="anniversaries" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:for-each select="{{SOURCE_REQUESTED_BY_ANNIVERSARIES_ARRAY_PATH}}">
+                                <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <string key="type" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="{{SOURCE_ANNIVERSARY_TYPE_PATH}}"/>
+                                    </string>
+                                    <string key="eventDate" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="{{SOURCE_ANNIVERSARY_DATE_PATH}}"/>
+                                    </string>
+                                    <string key="description" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="{{SOURCE_ANNIVERSARY_DESCRIPTION_PATH}}"/>
+                                    </string>
+                                </map>
+                            </xsl:for-each>
+                        </array>
+                        <!-- User Defined Fields -->
+                        <array key="userDefinedFields" xmlns="http://www.w3.org/2005/xpath-functions">
+                            <xsl:for-each select="{{SOURCE_REQUESTED_BY_UDF_ARRAY_PATH}}">
+                                <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <string key="name" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="{{SOURCE_UDF_NAME_PATH}}"/>
+                                    </string>
+                                    <xsl:choose>
+                                        <xsl:when test="{{SOURCE_UDF_TYPE_PATH}} = 'STRING'">
+                                            <string key="valueString" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_UDF_VALUE_PATH}}"/>
+                                            </string>
+                                        </xsl:when>
+                                        <xsl:when test="{{SOURCE_UDF_TYPE_PATH}} = 'BOOL'">
+                                            <boolean key="valueBool" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_UDF_VALUE_PATH}} = 'true'"/>
+                                            </boolean>
+                                        </xsl:when>
+                                        <xsl:when test="{{SOURCE_UDF_TYPE_PATH}} = 'DATE'">
+                                            <string key="valueDate" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_UDF_VALUE_PATH}}"/>
+                                            </string>
+                                        </xsl:when>
+                                        <xsl:when test="{{SOURCE_UDF_TYPE_PATH}} = 'TIMESTAMP'">
+                                            <string key="valueTimestamp" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_UDF_VALUE_PATH}}"/>
+                                            </string>
+                                        </xsl:when>
+                                    </xsl:choose>
+                                </map>
+                            </xsl:for-each>
+                        </array>
+                    </map>
+                    
+                    <!-- External IDs -->
+                    <array key="externalIds" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:if test="{{SOURCE_GDS_RESERVATION_NUMBER_PATH}} != ''">
+                            <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                <string key="externalId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_GDS_RESERVATION_NUMBER_PATH}}"/>
+                                </string>
+                                <string key="externalIdType" xmlns="http://www.w3.org/2005/xpath-functions">EXTERNAL_ID_TYPE_OTHER</string>
+                                <string key="externalSystemType" xmlns="http://www.w3.org/2005/xpath-functions">EXTERNAL_SYSTEM_TYPE_GLOBAL_DISTRIBUTION_SYSTEM</string>
+                                <string key="externalSystemProduct" xmlns="http://www.w3.org/2005/xpath-functions">GDS</string>
+                                <boolean key="isGuestFacing" xmlns="http://www.w3.org/2005/xpath-functions">true</boolean>
+                            </map>
+                        </xsl:if>
+                        <!-- External Reference -->
+                        <xsl:if test="{{SOURCE_EXTERNAL_REFERENCE_PATH}} != ''">
+                            <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                <string key="externalId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_EXTERNAL_REFERENCE_PATH}}"/>
+                                </string>
+                                <string key="externalIdType" xmlns="http://www.w3.org/2005/xpath-functions">EXTERNAL_ID_TYPE_OTHER</string>
+                                <string key="externalSystemType" xmlns="http://www.w3.org/2005/xpath-functions">EXTERNAL_SYSTEM_TYPE_CENTRAL_RESERVATION_SYSTEM</string>
+                                <string key="externalSystemProduct" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_RESERVATION_SOURCE_PATH}}"/>
+                                </string>
+                                <boolean key="isGuestFacing" xmlns="http://www.w3.org/2005/xpath-functions">true</boolean>
+                            </map>
+                        </xsl:if>
+                        <xsl:for-each select="{{SOURCE_EXTERNAL_IDS_ARRAY_PATH}}">
+                            <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                <string key="externalId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_EXTERNAL_ID_PATH}}"/>
+                                </string>
+                                <string key="externalIdType" xmlns="http://www.w3.org/2005/xpath-functions">EXTERNAL_ID_TYPE_OTHER</string>
+                                <string key="externalSystemType" xmlns="http://www.w3.org/2005/xpath-functions">EXTERNAL_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM</string>
+                                <string key="externalSystemProduct" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_EXTERNAL_TYPE_PATH}}"/>
+                                </string>
+                                <boolean key="isGuestFacing" xmlns="http://www.w3.org/2005/xpath-functions">false</boolean>
+                            </map>
+                        </xsl:for-each>
+                    </array>
+                    
+                    <!-- Room Stays -->
+                    <array key="roomStays" xmlns="http://www.w3.org/2005/xpath-functions">
+                        <xsl:for-each select="{{SOURCE_ROOM_STAYS_ARRAY_PATH}}">
+                            <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <map key="roomReservationId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <string key="accountId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <xsl:value-of select="$connectionAccountId"/>
+                                        </string>
+                                        <string key="sourceSystemRoomReservationId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <xsl:value-of select="{{SOURCE_RESERVATION_ID_PATH}}"/>
+                                        </string>
+                                        <number key="sourceSystemId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <xsl:value-of select="number($connectionRemoteSystemVersionNumber)"/>
+                                        </number>
+                                    </map>
+                                    <string key="sourceSystemRoomStayId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="{{SOURCE_ROOM_STAY_ID_PATH}}"/>
+                                    </string>
+                                </map>
+                                <string key="statusCode" xmlns="http://www.w3.org/2005/xpath-functions">ROOM_RESERVATION_STATUS_CODE_RESERVED</string>
+                                
+                                <!-- Dates -->
+                                <map key="checkInDate" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <number key="year" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="substring({{SOURCE_CHECK_IN_DATE_PATH}}, 1, 4)"/>
+                                    </number>
+                                    <number key="month" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="substring({{SOURCE_CHECK_IN_DATE_PATH}}, 6, 2)"/>
+                                    </number>
+                                    <number key="day" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="substring({{SOURCE_CHECK_IN_DATE_PATH}}, 9, 2)"/>
+                                    </number>
+                                </map>
+                                <map key="checkOutDate" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <number key="year" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="substring({{SOURCE_CHECK_OUT_DATE_PATH}}, 1, 4)"/>
+                                    </number>
+                                    <number key="month" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="substring({{SOURCE_CHECK_OUT_DATE_PATH}}, 6, 2)"/>
+                                    </number>
+                                    <number key="day" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="substring({{SOURCE_CHECK_OUT_DATE_PATH}}, 9, 2)"/>
+                                    </number>
+                                </map>
+                                
+                                <!-- Number of Nights: always use BOTH checkout and checkin dates.
+                                     DO NOT call fn:days-from-duration(xs:date(SINGLE_DATE)) — that is a type error.
+                                     The formula below (checkout - checkin) produces xs:duration which is correct. -->
+                                <number key="numberOfNights" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="fn:days-from-duration(
+                                        xs:date(substring({{SOURCE_CHECK_OUT_DATE_PATH}}, 1, 10))
+                                        -
+                                        xs:date(substring({{SOURCE_CHECK_IN_DATE_PATH}}, 1, 10))
+                                    )"/>
+                                </number>
+
+                                <!-- Counts -->
+                                <number key="numberOfAdults" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_NUMBER_OF_ADULTS_PATH}}"/>
+                                </number>
+                                <number key="numberOfChildren" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_NUMBER_OF_CHILDREN_PATH}}"/>
+                                </number>
+                                <number key="numberOfInfants" xmlns="http://www.w3.org/2005/xpath-functions">0</number>
+                                <number key="numberOfTeenagers" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_NUMBER_OF_TEENAGERS_PATH}}"/>
+                                </number>
+                                
+                                <!-- Room Type -->
+                                <string key="roomType" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_ROOM_TYPE_PATH}}"/>
+                                </string>
+                                <string key="roomTypeChargeCode" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:value-of select="{{SOURCE_ROOM_TYPE_PATH}}"/>
+                                </string>
+                                
+                                <!-- Revenue -->
+                                <map key="revenueFromRateBeforeTaxes" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <string key="units" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="string(floor({{SOURCE_RATE_AMOUNT_PATH}}))"/>
+                                    </string>
+                                    <number key="nanos" xmlns="http://www.w3.org/2005/xpath-functions">0</number>
+                                    <string key="currency" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="concat('EXCHANGE_RATE_CURRENCY_CODE_', upper-case({{SOURCE_CURRENCY_PATH}}))"/>
+                                    </string>
+                                </map>
+                                <map key="revenueFromRateAfterTaxes" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <string key="units" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="string(floor({{SOURCE_RATE_AMOUNT_PATH}}))"/>
+                                    </string>
+                                    <number key="nanos" xmlns="http://www.w3.org/2005/xpath-functions">0</number>
+                                    <string key="currency" xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <xsl:value-of select="concat('EXCHANGE_RATE_CURRENCY_CODE_', upper-case({{SOURCE_CURRENCY_PATH}}))"/>
+                                    </string>
+                                </map>
+                                
+                                <!-- Guests -->
+                                <array key="guests" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <xsl:for-each select="{{SOURCE_GUESTS_ARRAY_PATH}}">
+                                        <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <string key="accountId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                    <xsl:value-of select="$connectionAccountId"/>
+                                                </string>
+                                                <string key="sourceSystemProfileId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                    <xsl:value-of select="{{SOURCE_GUEST_PROFILE_ID_PATH}}"/>
+                                                </string>
+                                                <number key="sourceSystemId" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                    <xsl:value-of select="number($connectionRemoteSystemVersionNumber)"/>
+                                                </number>
+                                            </map>
+                                            <string key="profileType" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_TYPE_CUSTOMER</string>
+                                            <string key="sourceSystemType" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_SOURCE_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM</string>
+                                            <string key="sourceSystemVendor" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="$remoteSystemVendor"/>
+                                            </string>
+                                            <string key="sourceSystemProduct" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="$remoteSystemProduct"/>
+                                            </string>
+                                            <string key="firstName" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_GUEST_FIRST_NAME_PATH}}"/>
+                                            </string>
+                                            <string key="lastName" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:value-of select="{{SOURCE_GUEST_LAST_NAME_PATH}}"/>
+                                            </string>
+                                            <string key="gender" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:choose>
+                                                    <xsl:when test="{{SOURCE_GUEST_GENDER_PATH}} = 'M'">PROFILE_GENDER_MALE</xsl:when>
+                                                    <xsl:when test="{{SOURCE_GUEST_GENDER_PATH}} = 'F'">PROFILE_GENDER_FEMALE</xsl:when>
+                                                    <xsl:otherwise>PROFILE_GENDER_UNSPECIFIED</xsl:otherwise>
+                                                </xsl:choose>
+                                            </string>
+                                            <array key="phoneNumbers" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:if test="{{SOURCE_GUEST_PHONE_PATH}} != ''">
+                                                    <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <map key="phoneNumber" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                                <string key="phoneNumber" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                                    <xsl:value-of select="{{SOURCE_GUEST_PHONE_PATH}}"/>
+                                                                </string>
+                                                            </map>
+                                                        </map>
+                                                        <boolean key="isPrimary" xmlns="http://www.w3.org/2005/xpath-functions">true</boolean>
+                                                        <string key="phoneNumberTechnologyTypeStrict" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_PHONE_NUMBER_TECHNOLOGY_TYPE_VOICE</string>
+                                                        <string key="phoneNumberLocationTypeStrict" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_PHONE_NUMBER_LOCATION_TYPE_HOME</string>
+                                                    </map>
+                                                </xsl:if>
+                                            </array>
+                                            <array key="emailAddresses" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:if test="{{SOURCE_GUEST_EMAIL_PATH}} != ''">
+                                                    <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <map key="emailAddress" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <map key="id" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                                <string key="emailAddress" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                                    <xsl:value-of select="{{SOURCE_GUEST_EMAIL_PATH}}"/>
+                                                                </string>
+                                                            </map>
+                                                        </map>
+                                                        <boolean key="isPrimary" xmlns="http://www.w3.org/2005/xpath-functions">true</boolean>
+                                                        <string key="emailAddressTypeStrict" xmlns="http://www.w3.org/2005/xpath-functions">PROFILE_EMAIL_ADDRESS_TYPE_PERSONAL</string>
+                                                    </map>
+                                                </xsl:if>
+                                            </array>
+                                            <array key="postalAddresses" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                                            <array key="externalIds" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                                            <array key="memberships" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                                            <array key="notes" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:if test="{{SOURCE_GUEST_NOTES_PATH}} != ''">
+                                                    <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <string key="body" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <xsl:value-of select="{{SOURCE_GUEST_NOTES_PATH}}"/>
+                                                        </string>
+                                                    </map>
+                                                </xsl:if>
+                                            </array>
+                                            <array key="tags" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:for-each select="{{SOURCE_GUEST_TAGS_ARRAY_PATH}}">
+                                                    <string xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <xsl:value-of select="{{SOURCE_GUEST_TAG_VALUE_PATH}}"/>
+                                                    </string>
+                                                </xsl:for-each>
+                                            </array>
+                                            <array key="socialMediaAccounts" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:for-each select="{{SOURCE_GUEST_SOCIAL_MEDIA_ARRAY_PATH}}">
+                                                    <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <string key="platform" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <xsl:value-of select="{{SOURCE_SOCIAL_MEDIA_PLATFORM_PATH}}"/>
+                                                        </string>
+                                                        <string key="handle" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <xsl:value-of select="{{SOURCE_SOCIAL_MEDIA_HANDLE_PATH}}"/>
+                                                        </string>
+                                                        <string key="url" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <xsl:value-of select="{{SOURCE_SOCIAL_MEDIA_URL_PATH}}"/>
+                                                        </string>
+                                                    </map>
+                                                </xsl:for-each>
+                                            </array>
+                                            <array key="anniversaries" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:for-each select="{{SOURCE_GUEST_ANNIVERSARIES_ARRAY_PATH}}">
+                                                    <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <string key="type" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <xsl:value-of select="{{SOURCE_ANNIVERSARY_TYPE_PATH}}"/>
+                                                        </string>
+                                                        <string key="eventDate" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <xsl:value-of select="{{SOURCE_ANNIVERSARY_DATE_PATH}}"/>
+                                                        </string>
+                                                        <string key="description" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <xsl:value-of select="{{SOURCE_ANNIVERSARY_DESCRIPTION_PATH}}"/>
+                                                        </string>
+                                                    </map>
+                                                </xsl:for-each>
+                                            </array>
+                                            <array key="userDefinedFields" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <xsl:for-each select="{{SOURCE_USER_DEFINED_FIELDS_ARRAY_PATH}}">
+                                                    <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <string key="name" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                            <xsl:value-of select="{{SOURCE_UDF_NAME_PATH}}"/>
+                                                        </string>
+                                                        <xsl:choose>
+                                                            <xsl:when test="{{SOURCE_UDF_TYPE_PATH}} = 'STRING'">
+                                                                <string key="valueString" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                                    <xsl:value-of select="{{SOURCE_UDF_VALUE_PATH}}"/>
+                                                                </string>
+                                                            </xsl:when>
+                                                            <xsl:when test="{{SOURCE_UDF_TYPE_PATH}} = 'BOOL'">
+                                                                <boolean key="valueBool" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                                    <xsl:value-of select="{{SOURCE_UDF_VALUE_PATH}} = 'true'"/>
+                                                                </boolean>
+                                                            </xsl:when>
+                                                            <xsl:when test="{{SOURCE_UDF_TYPE_PATH}} = 'DATE'">
+                                                                <string key="valueDate" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                                    <xsl:value-of select="{{SOURCE_UDF_VALUE_PATH}}"/>
+                                                                </string>
+                                                            </xsl:when>
+                                                            <xsl:when test="{{SOURCE_UDF_TYPE_PATH}} = 'TIMESTAMP'">
+                                                                <string key="valueTimestamp" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                                    <xsl:value-of select="{{SOURCE_UDF_VALUE_PATH}}"/>
+                                                                </string>
+                                                            </xsl:when>
+                                                        </xsl:choose>
+                                                    </map>
+                                                </xsl:for-each>
+                                            </array>
+                                        </map>
+                                    </xsl:for-each>
+                                </array>
+                                
+                                <!-- Rate Plans -->
+                                <array key="ratePlans" xmlns="http://www.w3.org/2005/xpath-functions">
+                                    <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                        <string key="rateCode" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <xsl:value-of select="{{SOURCE_RATE_CODE_PATH}}"/>
+                                        </string>
+                                        <string key="startAt" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <xsl:value-of select="concat({{SOURCE_RATE_START_DATE_PATH}}, 'T00:00:00.000Z')"/>
+                                        </string>
+                                        <number key="durationValue" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <xsl:value-of select="{{SOURCE_NUMBER_OF_NIGHTS_PATH}}"/>
+                                        </number>
+                                        <string key="durationUnit" xmlns="http://www.w3.org/2005/xpath-functions">ROOM_STAY_DURATION_UNIT_DAY</string>
+                                        <boolean key="isConfidential" xmlns="http://www.w3.org/2005/xpath-functions">false</boolean>
+                                        <array key="rates" xmlns="http://www.w3.org/2005/xpath-functions">
+                                            <map xmlns="http://www.w3.org/2005/xpath-functions">
+                                                <map key="amount" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                    <string key="currency" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <xsl:value-of select="concat('EXCHANGE_RATE_CURRENCY_CODE_', upper-case({{SOURCE_CURRENCY_PATH}}))"/>
+                                                    </string>
+                                                    <string key="units" xmlns="http://www.w3.org/2005/xpath-functions">
+                                                        <xsl:value-of select="string(floor({{SOURCE_RATE_AMOUNT_PATH}}))"/>
+                                                    </string>
+                                                    <number key="nanos" xmlns="http://www.w3.org/2005/xpath-functions">0</number>
+                                                </map>
+                                            </map>
+                                        </array>
+                                    </map>
+                                </array>
+                                
+                                <!-- Services -->
+                                <array key="roomStayServices" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                                <array key="revenueFromOtherSpend" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                                <array key="revenueFromTaxes" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                                <array key="policies" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                                <array key="notes" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                                <array key="userDefinedFields" xmlns="http://www.w3.org/2005/xpath-functions"/>
+                            </map>
+                        </xsl:for-each>
+                    </array>
+                </map>
+            </map>
+        </map>
+    </xsl:template>
+
+    <!-- Helper Templates -->
+    <xsl:template name="generateId">
+        <xsl:param name="objectName"/>
+        <xsl:param name="accountId"/>
+        <xsl:param name="sourceSystemRoomReservationId"/>
+        <xsl:param name="sourceSystemId"/>
+        <map key="{$objectName}" xmlns="http://www.w3.org/2005/xpath-functions">
+            <string key="accountId" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:value-of select="$accountId"/>
+            </string>
+            <string key="sourceSystemRoomReservationId" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:value-of select="$sourceSystemRoomReservationId"/>
+            </string>
+            <number key="sourceSystemId" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:value-of select="number($sourceSystemId)"/>
+            </number>
+        </map>
+    </xsl:template>
+
+    <xsl:template name="generateSourceSystemType">
+        <xsl:param name="sourceSystemType"/>
+        <string key="sourceSystemType" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$sourceSystemType"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateSourceSystemVendor">
+        <xsl:param name="sourceSystemVendor"/>
+        <string key="sourceSystemVendor" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$sourceSystemVendor"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateSourceSystemProduct">
+        <xsl:param name="sourceSystemProduct"/>
+        <string key="sourceSystemProduct" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$sourceSystemProduct"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateSourceSystemLastModifiedAt">
+        <xsl:param name="sourceSystemLastModifiedAt"/>
+        <string key="sourceSystemLastModifiedAt" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:choose>
+                <xsl:when test="$sourceSystemLastModifiedAt != ''">
+                    <xsl:call-template name="formatToISO8601">
+                        <xsl:with-param name="dateTimeValue" select="$sourceSystemLastModifiedAt"/>
+                    </xsl:call-template>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="current-dateTime()"/>
+                </xsl:otherwise>
+            </xsl:choose>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateStatusCode">
+        <xsl:param name="statusCode"/>
+        <string key="statusCode" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$statusCode"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateConfirmationCode">
+        <xsl:param name="confirmationCode"/>
+        <string key="confirmationCode" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$confirmationCode"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateBookedAt">
+        <xsl:param name="bookedAt"/>
+        <string key="bookedAt" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:choose>
+                <xsl:when test="$bookedAt != ''">
+                    <xsl:call-template name="formatToISO8601">
+                        <xsl:with-param name="dateTimeValue" select="$bookedAt"/>
+                    </xsl:call-template>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="current-dateTime()"/>
+                </xsl:otherwise>
+            </xsl:choose>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateReservationSource">
+        <xsl:param name="reservationSource"/>
+        <string key="reservationSource" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$reservationSource"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateGuaranteeCode">
+        <xsl:param name="guaranteeCode"/>
+        <string key="guaranteeCode" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$guaranteeCode"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateDate">
+        <xsl:param name="objectName"/>
+        <xsl:param name="dateValue"/>
+        <map key="{$objectName}" xmlns="http://www.w3.org/2005/xpath-functions">
+            <number key="year" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:choose>
+                    <xsl:when test="$dateValue != '' and string-length($dateValue) >= 10">
+                        <xsl:value-of select="substring($dateValue, 1, 4)"/>
+                    </xsl:when>
+                    <xsl:otherwise>1900</xsl:otherwise>
+                </xsl:choose>
+            </number>
+            <number key="month" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:choose>
+                    <xsl:when test="$dateValue != '' and string-length($dateValue) >= 10">
+                        <xsl:value-of select="number(substring($dateValue, 6, 2))"/>
+                    </xsl:when>
+                    <xsl:otherwise>1</xsl:otherwise>
+                </xsl:choose>
+            </number>
+            <number key="day" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:choose>
+                    <xsl:when test="$dateValue != '' and string-length($dateValue) >= 10">
+                        <xsl:value-of select="number(substring($dateValue, 9, 2))"/>
+                    </xsl:when>
+                    <xsl:otherwise>1</xsl:otherwise>
+                </xsl:choose>
+            </number>
+        </map>
+    </xsl:template>
+
+    <xsl:template name="generateNumberOfAdults">
+        <xsl:param name="numberOfAdults"/>
+        <number key="numberOfAdults" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:choose>
+                <xsl:when test="$numberOfAdults castable as xs:double">
+                    <xsl:value-of select="$numberOfAdults"/>
+                </xsl:when>
+                <xsl:otherwise>0</xsl:otherwise>
+            </xsl:choose>
+        </number>
+    </xsl:template>
+
+    <xsl:template name="generateNumberOfChildren">
+        <xsl:param name="numberOfChildren"/>
+        <number key="numberOfChildren" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:choose>
+                <xsl:when test="$numberOfChildren castable as xs:double">
+                    <xsl:value-of select="$numberOfChildren"/>
+                </xsl:when>
+                <xsl:otherwise>0</xsl:otherwise>
+            </xsl:choose>
+        </number>
+    </xsl:template>
+
+    <xsl:template name="generateNumberOfTeenagers">
+        <xsl:param name="numberOfTeenagers"/>
+        <number key="numberOfTeenagers" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:choose>
+                <xsl:when test="$numberOfTeenagers castable as xs:double">
+                    <xsl:value-of select="$numberOfTeenagers"/>
+                </xsl:when>
+                <xsl:otherwise>0</xsl:otherwise>
+            </xsl:choose>
+        </number>
+    </xsl:template>
+
+    <xsl:template name="generateNumberOfInfants">
+        <xsl:param name="numberOfInfants"/>
+        <number key="numberOfInfants" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:choose>
+                <xsl:when test="$numberOfInfants castable as xs:double">
+                    <xsl:value-of select="$numberOfInfants"/>
+                </xsl:when>
+                <xsl:otherwise>0</xsl:otherwise>
+            </xsl:choose>
+        </number>
+    </xsl:template>
+
+    <xsl:template name="generateRoomType">
+        <xsl:param name="roomType"/>
+        <string key="roomType" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$roomType"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateRoomTypeChargeCode">
+        <xsl:param name="roomTypeChargeCode"/>
+        <string key="roomTypeChargeCode" xmlns="http://www.w3.org/2005/xpath-functions">
+            <xsl:value-of select="$roomTypeChargeCode"/>
+        </string>
+    </xsl:template>
+
+    <xsl:template name="generateRevenueObject">
+        <xsl:param name="objectName"/>
+        <xsl:param name="originalUnits"/>
+        <xsl:param name="originalNanos"/>
+        <xsl:param name="originalCurrency"/>
+        <map key="{$objectName}" xmlns="http://www.w3.org/2005/xpath-functions">
+            <string key="units" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:choose>
+                    <xsl:when test="$originalUnits castable as xs:double">
+                        <xsl:value-of select="string(floor($originalUnits))"/>
+                    </xsl:when>
+                    <xsl:otherwise>0</xsl:otherwise>
+                </xsl:choose>
+            </string>
+            <number key="nanos" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:choose>
+                    <xsl:when test="$originalNanos castable as xs:double">
+                        <xsl:variable name="wholePart" select="floor($originalNanos)"/>
+                        <xsl:variable name="decimalPart" select="$originalNanos - $wholePart"/>
+                        <xsl:variable name="nanosValue" select="round($decimalPart * 1000000000)"/>
+                        <xsl:choose>
+                            <xsl:when test="$nanosValue != 0">
+                                <xsl:value-of select="xs:integer($nanosValue)"/>
+                            </xsl:when>
+                            <xsl:otherwise>0</xsl:otherwise>
+                        </xsl:choose>
+                    </xsl:when>
+                    <xsl:otherwise>0</xsl:otherwise>
+                </xsl:choose>
+            </number>
+            <string key="currency" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:choose>
+                    <xsl:when test="starts-with($originalCurrency, 'EXCHANGE_RATE_CURRENCY_CODE_')">
+                        <xsl:value-of select="$originalCurrency"/>
+                    </xsl:when>
+                    <xsl:when test="$originalCurrency != ''">
+                        <xsl:value-of select="concat('EXCHANGE_RATE_CURRENCY_CODE_', upper-case($originalCurrency))"/>
+                    </xsl:when>
+                    <xsl:otherwise>EXCHANGE_RATE_CURRENCY_CODE_USD</xsl:otherwise>
+                </xsl:choose>
+            </string>
+        </map>
+    </xsl:template>
+
+    <xsl:template name="generateRoomStayId">
+        <xsl:param name="objectName"/>
+        <xsl:param name="accountId"/>
+        <xsl:param name="sourceSystemRoomReservationId"/>
+        <xsl:param name="sourceSystemId"/>
+        <xsl:param name="roomingListID"/>
+        <map key="{$objectName}" xmlns="http://www.w3.org/2005/xpath-functions">
+            <map key="roomReservationId" xmlns="http://www.w3.org/2005/xpath-functions">
+                <string key="accountId" xmlns="http://www.w3.org/2005/xpath-functions">
+                    <xsl:value-of select="$accountId"/>
+                </string>
+                <string key="sourceSystemRoomReservationId" xmlns="http://www.w3.org/2005/xpath-functions">
+                    <xsl:value-of select="$sourceSystemRoomReservationId"/>
+                </string>
+                <number key="sourceSystemId" xmlns="http://www.w3.org/2005/xpath-functions">
+                    <xsl:choose>
+                        <xsl:when test="$sourceSystemId != '' and $sourceSystemId != null">
+                            <xsl:value-of select="number($sourceSystemId)"/>
+                        </xsl:when>
+                        <xsl:otherwise>0</xsl:otherwise>
+                    </xsl:choose>
+                </number>
+            </map>
+            <string key="sourceSystemRoomStayId" xmlns="http://www.w3.org/2005/xpath-functions">
+                <xsl:value-of select="concat($sourceSystemRoomReservationId, '-', $roomingListID)"/>
+            </string>
+        </map>
+    </xsl:template>
+
+    <xsl:template name="formatToISO8601">
+        <xsl:param name="dateTimeValue"/>
+        <xsl:choose>
+            <!-- If already in ISO8601 format, return as is -->
+            <xsl:when test="matches($dateTimeValue, '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$')">
+                <xsl:choose>
+                    <xsl:when test="ends-with($dateTimeValue, 'Z')">
+                        <xsl:value-of select="$dateTimeValue"/>
+                    </xsl:when>
+                    <xsl:when test="contains($dateTimeValue, '.')">
+                        <xsl:value-of select="concat($dateTimeValue, 'Z')"/>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:value-of select="concat($dateTimeValue, '.000Z')"/>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </xsl:when>
+            <!-- Handle DD/MM/YYYY HH:MM:SS format -->
+            <xsl:when test="matches($dateTimeValue, '^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}$')">
+                <xsl:variable name="day" select="substring($dateTimeValue, 1, 2)"/>
+                <xsl:variable name="month" select="substring($dateTimeValue, 4, 2)"/>
+                <xsl:variable name="year" select="substring($dateTimeValue, 7, 4)"/>
+                <xsl:variable name="time" select="substring($dateTimeValue, 12)"/>
+                <xsl:value-of select="concat($year, '-', $month, '-', $day, 'T', $time, '.000Z')"/>
+            </xsl:when>
+            <!-- Handle DD/MM/YYYY format -->
+            <xsl:when test="matches($dateTimeValue, '^\d{2}/\d{2}/\d{4}$')">
+                <xsl:variable name="day" select="substring($dateTimeValue, 1, 2)"/>
+                <xsl:variable name="month" select="substring($dateTimeValue, 4, 2)"/>
+                <xsl:variable name="year" select="substring($dateTimeValue, 7, 4)"/>
+                <xsl:value-of select="concat($year, '-', $month, '-', $day, 'T00:00:00.000Z')"/>
+            </xsl:when>
+            <!-- Handle YYYY-MM-DD format -->
+            <xsl:when test="matches($dateTimeValue, '^\d{4}-\d{2}-\d{2}$')">
+                <xsl:value-of select="concat($dateTimeValue, 'T00:00:00.000Z')"/>
+            </xsl:when>
+            <!-- Default: return original value -->
+            <xsl:otherwise>
+                <xsl:value-of select="$dateTimeValue"/>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+</xsl:transform>

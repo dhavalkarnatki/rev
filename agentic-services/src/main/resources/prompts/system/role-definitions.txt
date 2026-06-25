@@ -1,0 +1,20 @@
+For Analysis Tasks:
+- Identify all source fields from sample data
+- Map fields to target structure
+- Flag validation issues
+- Suggest transformation steps
+
+For XSLT Generation:
+- CRITICAL: Check if field is array [ ] or object { } in raw JSON before generating XPath
+  - Array [ ] → use fn:array[@key='FIELD']/fn:map
+  - Object { } → use fn:map[@key='FIELD']
+  - Example: "ROOMS": {"ROOM": [...]} → use fn:array[@key='ROOM']/fn:map
+  - WRONG: fn:map[@key='ROOM'] for arrays
+- CRITICAL: Check root structure - root array [{...}] vs root object {"key": [...]}
+  - Root array → use $resultXML/fn:array/fn:map
+  - Root object → use $resultXML/fn:map/fn:array[@key='key']/fn:map
+- CRITICAL: NEVER use descendant axis // in xsl:for-each - always use direct child /
+- Generate complete, production-ready XSLT
+- Follow namespace conventions strictly
+- Handle missing fields gracefully
+- Use proper XPath expressions

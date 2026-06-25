@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    
+    <!-- BAD: Missing required namespaces -->
+    <!-- BAD: No exclude-result-prefixes -->
+    <!-- BAD: No output method specified -->
+    <!-- BAD: No strip-space -->
+    <!-- BAD: Using hardcoded values instead of source data -->
+    <!-- BAD: No TODO comments for unmapped fields -->
+    
+    <xsl:template match="/">
+        <canonical>
+            <reservation>
+                <reservationId>FIXED_VALUE_123</reservationId> <!-- BAD: Hardcoded -->
+                <status>CONFIRMED</status> <!-- BAD: Hardcoded -->
+            </reservation>
+        </canonical>
+    </xsl:template>
+</xsl:stylesheet>

@@ -1,0 +1,52 @@
+GOLF RESERVATION DOMAIN RULES
+==============================
+
+RULE 1: fcn: FUNCTIONS ARE ALLOWED AND REQUIRED
+The golf-reservation generic template DEFINES the fcn: namespace.
+- REQUIRED for datetime fields: fcn:get8601DateTimeZone(fullIsoDateTimeString)
+- Only pass FULL ISO 8601 datetime strings (YYYY-MM-DDTHH:MM:SS) to this function
+- Time-only values (HH:MM) MUST be combined with a date: see Rule 4
+
+RULE 2: TEMPLATE NAME MUST BE "reservationMessage"
+The Java pipeline calls xsl:call-template name="reservationMessage" to invoke the
+main transformation. Do not rename it or wrap it in another named template.
+
+RULE 3: PRESERVE THE COMPLETE STATUS MAPPING
+The xsl:choose block for $reservationStatus maps source status strings to
+GOLF_RESERVATION_STATUS_CODE_* constants. Do NOT simplify it. Preserve all
+8 conditions: wait list, definite, no show, cancelled, refused, check in, check out,
+turned away — plus the default otherwise clause.
+
+RULE 4: TIME-ONLY FIELDS REQUIRE DATE COMBINATION
+The field "reservation_date_time" contains a time-only value (e.g. "08:00").
+To produce a valid dateTime for fcn:get8601DateTimeZone, combine with booking_date:
+  fcn:get8601DateTimeZone(concat(substring($reservationData/fn:string[@key='booking_date'], 1, 10), 'T', $reservationData/fn:string[@key='reservation_date_time'], ':00'))
+
+RULE 5: CASE-SENSITIVE JSON KEYS
+"Course_name" has a capital C. Use exact casing from the source JSON in all XPath
+[@key='...'] expressions. Wrong case = empty value at runtime.
+
+RULE 6: PROFILE NAVIGATION PATTERN
+Profiles are in a top-level "profile" array. Navigate using:
+  $reservationData/fn:array[@key='profile']/fn:map
+For nested sub-arrays (emailAddresses, phoneNumbers, postalAddresses), use:
+  .../fn:array[@key='emailAddresses']/fn:map/fn:string[@key='emailAddress']
+
+RULE 7: REVENUE ARITHMETIC
+revenueFromRateAfterTaxes uses XPath arithmetic: revenue + tax.
+Both fields are string values but XPath 3.0 auto-casts them for arithmetic.
+The generateRevenueObject template guards with: number($originalUnits) != 0.
+
+RULE 8: DATE OF BIRTH PARSING
+The dateOfBirth field uses "Mon DD YYYY" format (e.g. "May 23 1952").
+Parse using the xsl:choose month-name lookup block already in the template.
+Do not attempt to use xs:date() or formatToISO8601 on this field.
+
+RULE 9: PRESERVE userDefinedFields EMPTY ARRAY
+The output schema requires: "userDefinedFields": []
+Keep the empty <array key="userDefinedFields"/> in the generated XSLT.
+
+RULE 10: FOR-EACH LOOP IS INJECTED BY THE JAVA PIPELINE
+Do NOT generate a new xsl:for-each for the root array.
+The pipeline detects and inserts: <xsl:for-each select="$resultXML/fn:array/fn:map">
+If you add your own for-each, the pipeline will remove it and add the correct one.

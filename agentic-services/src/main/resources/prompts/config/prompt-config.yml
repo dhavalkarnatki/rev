@@ -1,0 +1,25 @@
+version: "1.0"
+prompts:
+  analysis:
+    template: "templates/analysis-template.txt"
+    max_tokens: 8000
+    temperature: 0.3
+  xslt-only:
+    template: "templates/xslt-only-template.txt"
+    max_tokens: 16000
+    temperature: 0.2
+  repair:
+    template: "templates/repair-template.txt"
+    max_tokens: 4000
+    temperature: 0.1
+limits:
+  sample_preview_chars: 8000
+  template_preview_chars: 12000
+  reference_preview_chars: 10000
+token_budgets:
+  analysis:
+    summary_max_chars: 800
+    identified_fields_max: 60
+    mapping_hints_max: 25
+    transformation_hints_max: 15
+    next_steps_max: 10

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PMS Onboarding - Upload XSLT</title>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; margin: 0; background-color: #f8f9fa; color: #212529; }
+    .header { background-color: #343a40; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { margin: 0; }
+    .header a { color: white; text-decoration: none; }
+    .container { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .step { background-color: white; border: 1px solid #dee2e6; border-radius: 0.5rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075); }
+    label { display: block; margin-top: 1rem; font-weight: 500; }
+    input[type="text"], input[type="file"] { width: 100%; padding: 0.5rem; border: 1px solid #ced4da; border-radius: 0.25rem; box-sizing: border-box; }
+    button { margin-top: 1.5rem; padding: 0.7rem 1.5rem; font-size: 1em; border-radius: 0.25rem; border: none; color: white; background-color: #007bff; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+    pre { background: #e9ecef; padding: 1rem; border-radius: 0.25rem; white-space: pre-wrap; word-wrap: break-word; }
+    .status { padding: 1rem; border-radius: 0.25rem; margin-top: 1rem; }
+    .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Upload Manually Created XSLT</h1>
+    <a href="index.html">&larr; Back to Main Page</a>
+</div>
+
+<div class="container">
+    <div class="step">
+        <form id="uploadForm">
+            <label for="submissionId">Submission ID:</label>
+            <input type="text" id="submissionId" name="submissionId" required placeholder="Enter submission ID">
+
+            <label for="sampleFile">Sample File (CSV, JSON, TXT):</label>
+            <input type="file" id="sampleFile" name="sampleFile" accept=".csv,.json,.txt" required>
+
+            <button type="submit">Upload & Analyze</button>
+        </form>
+
+        <div id="result" class="status"></div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('uploadForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        resultDiv.innerHTML = '';
+        resultDiv.className = 'status hidden';
+
+        const submissionId = document.getElementById('submissionId').value.trim();
+        const fileInput = document.getElementById('sampleFile');
+        if (!submissionId || !fileInput.files.length) {
+            resultDiv.innerHTML = 'Please provide a submission ID and select a file.';
+            resultDiv.className = 'status error';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('sampleFile', fileInput.files[0]);
+
+        try {
+            const response = await fetch(`/api/onboarding/ai/analyze/${encodeURIComponent(submissionId)}`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            if (!result.success) {
+                throw new Error(result.message || 'Server error');
+            }
+            displayResult(result);
+        } catch (err) {
+            resultDiv.innerHTML = `<strong>Error:</strong> ${err.message}`;
+            resultDiv.className = 'status error';
+        }
+    });
+
+    function displayResult(data) {
+        if (!data || !data.data) {
+            resultDiv.innerHTML = 'No data returned from server.';
+            resultDiv.className = 'status error';
+            return;
+        }
+        let html = '<strong>Success:</strong> AI Analysis Complete.';
+        resultDiv.className = 'status success';
+
+        if (data.data.transformationHints && data.data.transformationHints.length) {
+            html += '<h3>Transformation Hints</h3><ul>' +
+                data.data.transformationHints.map(h => `<li>${h}</li>`).join('') + '</ul>';
+        }
+        if (data.data.xslt) {
+            html += `<h3>Generated XSLT</h3><pre id="xsltBlock">${escapeHtml(data.data.xslt)}</pre>`;
+            html += `<button onclick="downloadXslt()">Download XSLT</button>`;
+        } else {
+            html += '<div>No XSLT generated. See transformation hints above.</div>';
+        }
+        resultDiv.innerHTML = html;
+    }
+
+    function downloadXslt() {
+        const xslt = document.getElementById('xsltBlock').innerText;
+        const blob = new Blob([xslt], {type: 'application/xml'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `transformation-${document.getElementById('submissionId').value}.xslt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, function(m) {
+            return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'})[m];
+        });
+    }
+</script>
+</body>
+</html>

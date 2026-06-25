@@ -1,0 +1,56 @@
+ROOM RESERVATION STEP-BY-STEP ADAPTATION GUIDE
+===============================================
+
+Step 1: Look at the Raw JSON Source Structure above and identify:
+- Does the JSON start with [ or {?
+- Find RESERVATION - is it {...} or [...]?
+- Find ROOMS/ROOM - is ROOM {...} or [...]?
+- Find PERSON - is it {...} or [...]?
+
+Step 2: Based on what you see, generate INNER XPath (inside reservationMessage, relative to $reservationData):
+- If field is a string value: fn:string[@key='fieldName']
+- If field is a number value: fn:number[@key='fieldName']
+- If field is an object {...}: fn:map[@key='fieldName']
+- If field is an array [...]: fn:array[@key='fieldName']/fn:map
+- DO NOT start inner paths with $resultXML — use $reservationData as the context
+
+Step 3: Verify your XPath against the actual JSON structure before outputting.
+
+For each placeholder:
+- {{SOURCE_RESERVATION_ARRAY_PATH}}: This is auto-inserted by the Java pipeline — DO NOT generate a for-each for it.
+  If you see this placeholder in the template, leave it as-is or replace with a comment; Java will handle it.
+- {{SOURCE_ROOM_STAYS_ARRAY_PATH}}: Look at "ROOMS": {"ROOM": ...} in raw JSON
+  - If ROOM is {...}: use fn:map[@key='ROOMS']/fn:map[@key='ROOM']
+  - If ROOM is [...]: use fn:map[@key='ROOMS']/fn:array[@key='ROOM']/fn:map
+- {{SOURCE_GUESTS_ARRAY_PATH}}: Look at "PERSON": ... in raw JSON
+  - If PERSON is ALWAYS {...} across all ROOM elements: use fn:map[@key='PERSON']
+  - If PERSON is ALWAYS [...] across all ROOM elements: use fn:array[@key='PERSON']/fn:map
+  - If PERSON can be EITHER (mixed — some rooms have object, some have array): use
+    (fn:map[@key='PERSON'] | fn:array[@key='PERSON']/fn:map)
+- For all other placeholders: find field name in raw JSON and use fn:string[@key='fieldName'] or fn:number[@key='fieldName']
+
+================================================================================
+ROOM RESERVATION FUNCTION RULES
+================================================================================
+
+CRITICAL: DO NOT use fcn: namespace functions — the room-reservation generic template
+does NOT define any fcn: functions. Any fcn: call will cause an XTSE0650 compilation error.
+- FORBIDDEN: fcn:get8601DateTimeZone(...)
+- FORBIDDEN: fcn:formatToISO8601(...)
+- FORBIDDEN: fcn:anyFunction(...)
+- REQUIRED: <xsl:call-template name="formatToISO8601"><xsl:with-param name="dateTimeValue" select="..."/></xsl:call-template>
+
+================================================================================
+ROOM RESERVATION TEMPLATE PRESERVATION RULES
+================================================================================
+
+IMPORTANT: Preserve scientific notation post-processing in the main template.
+The main template contains step1-step9 variables that reformat xs:double scientific
+notation output (e.g. 1.23E4 → 12300). DO NOT remove or simplify these variables.
+
+IMPORTANT: Preserve comprehensive status logic with multiple conditions:
+- 'G' or 'CHECKED_OUT' or 'checked_out'  → ROOM_RESERVATION_STATUS_CODE_CHECKED_OUT
+- 'I' or 'IN_HOUSE'   or 'in_house'      → ROOM_RESERVATION_STATUS_CODE_IN_HOUSE
+- cancellation_date present               → ROOM_RESERVATION_STATUS_CODE_CANCELED
+- Default                                 → ROOM_RESERVATION_STATUS_CODE_RESERVED
+Support BOTH uppercase and lowercase status codes, and abbreviations (G, I, C, etc.).

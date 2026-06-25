@@ -1,0 +1,19 @@
+<canonical>
+  <reservations>
+    <reservation>
+      <reservationId>R123</reservationId>
+      <propertyCode>GRAND01</propertyCode>
+      <status>CONFIRMED</status>
+      <checkInDate>2026-06-10</checkInDate>
+      <checkOutDate>2026-06-12</checkOutDate>
+      <guest>
+        <firstName>Jane</firstName>
+        <lastName>Doe</lastName>
+        <email>jane.doe@example.com</email>
+      </guest>
+      <roomTypeCode>DLX</roomTypeCode>
+      <ratePlanCode>BAR</ratePlanCode>
+      <totalAmount currency="USD">450.00</totalAmount>
+    </reservation>
+  </reservations>
+</canonical>

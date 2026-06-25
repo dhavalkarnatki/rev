@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- UI Version: V1.2 -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>PMS Onboarding Automation V1.2</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; margin: 0; background-color: #f8f9fa; color: #212529; }
+        .header { background-color: #343a40; color: white; padding: 1rem 2rem; }
+        .header h1 { margin: 0; font-size: 1.4rem; }
+        .container { max-width: 980px; margin: 2rem auto; padding: 0 1rem; }
+        .step { background-color: white; border: 1px solid #dee2e6; border-radius: 0.5rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075); }
+        .step h2 { margin-top: 0; border-bottom: 1px solid #dee2e6; padding-bottom: 0.5rem; }
+        label { display: block; margin-top: 1rem; font-weight: 500; }
+        input[type="text"], select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ced4da; border-radius: 0.25rem; box-sizing: border-box; }
+        input[type="file"] { width: 100%; padding: 0.4rem; border: 1px solid #ced4da; border-radius: 0.25rem; background: white; cursor: pointer; box-sizing: border-box; }
+        button { margin-top: 1.5rem; padding: 0.7rem 1.5rem; font-size: 1em; border-radius: 0.25rem; border: none; color: white; background-color: #007bff; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        button:disabled { background-color: #6c757d; cursor: not-allowed; }
+        pre { background: #1e1e1e; color: #d4d4d4; padding: 1rem; border-radius: 0.375rem; white-space: pre-wrap; word-wrap: break-word; font-size: 0.82em; line-height: 1.5; }
+        .status { padding: 1rem; border-radius: 0.25rem; margin-top: 1rem; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .hidden { display: none; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .field-hint { margin: 0.2rem 0 0; color: #6c757d; font-size: 0.82em; font-weight: normal; }
+        .info-box { background-color: #e8f4fd; border: 1px solid #bee5eb; border-radius: 0.375rem; padding: 0.85rem 1rem; margin-top: 1rem; font-size: 0.875em; color: #0c5460; }
+        .ref-xslt-box { background: #f8f9fa; border: 1px dashed #adb5bd; border-radius: 0.375rem; padding: 1rem; margin-top: 1rem; }
+        .ref-xslt-box label { margin-top: 0; }
+        .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 1.25rem; }
+        .btn-success { background-color: #28a745 !important; }
+        .btn-success:hover { background-color: #1e7e34 !important; }
+        .btn-secondary { background-color: #6c757d !important; }
+        .btn-secondary:hover { background-color: #545b62 !important; }
+        .output-header { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; margin-bottom: 0.4rem; }
+        .output-header h3 { margin: 0; }
+        .output-actions { display: flex; gap: 0.5rem; }
+        .output-actions button { margin-top: 0; padding: 0.4rem 0.9rem; font-size: 0.85em; }
+        .output-meta { font-size: 0.78em; color: #6c757d; margin-bottom: 0.4rem; }
+        .output-pre { max-height: 520px; overflow-y: auto; }
+        .domain-override-box { background: #f0f7ff; border: 1px solid #b3d7ff; border-radius: 0.375rem; padding: 0.85rem 1rem; margin-top: 1rem; }
+        .domain-override-box label { margin-top: 0; }
+        .mismatch-banner { background-color: #fff8e1; border: 2px solid #f0ad00; border-radius: 0.375rem; padding: 1rem; margin-top: 1rem; }
+        .mismatch-banner strong { color: #b35c00; }
+        .mismatch-banner pre { background: #fffbf0; color: #5a3e00; border: none; padding: 0.6rem; font-size: 0.79em; line-height: 1.5; max-height: 260px; overflow-y: auto; margin-top: 0.5rem; }
+        .score-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; font-size: 0.82em; }
+        .score-label { width: 170px; flex-shrink: 0; color: #495057; }
+        .score-bar-wrap { flex: 1; background: #e9ecef; border-radius: 3px; height: 10px; }
+        .score-bar-fill { background: #0d6efd; border-radius: 3px; height: 10px; transition: width 0.4s; }
+        .score-val { width: 38px; text-align: right; flex-shrink: 0; color: #495057; }
+        .badge-used { background: #198754; color: #fff; font-size: 0.68em; padding: 1px 5px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
+        .badge-mismatch { background: #dc3545; color: #fff; font-size: 0.75em; padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+        .test-panes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-top: 1.25rem; }
+        .test-pane { display: flex; flex-direction: column; border: 1px solid #dee2e6; border-radius: 0.375rem; overflow: hidden; min-width: 0; }
+        .test-pane-header { background: #f8f9fa; border-bottom: 1px solid #dee2e6; padding: 0.45rem 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .test-pane-header h4 { margin: 0; font-size: 0.82rem; font-weight: 600; }
+        .pane-btns { display: flex; gap: 0.3rem; }
+        .pane-btns button { margin-top: 0; padding: 0.22rem 0.55rem; font-size: 0.75em; }
+        .test-pane-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .test-pane-body textarea { flex: 1; width: 100%; height: 460px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.76em; border: none; resize: none; padding: 0.65rem; outline: none; background: #1e1e1e; color: #d4d4d4; line-height: 1.55; tab-size: 2; }
+        .test-output-pre { height: 460px; overflow: auto; margin: 0; border-radius: 0; background: #1e1e1e; color: #d4d4d4; padding: 0.65rem; font-size: 0.76em; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+        .test-run-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.7rem 1rem; background: #f0f7ff; border: 1px solid #b3d7ff; border-radius: 0.375rem; }
+        .test-run-row label { margin-top: 0; font-weight: normal; font-size: 0.85em; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+        .test-run-row input[type="file"] { width: auto; margin: 0; padding: 0.18rem 0.4rem; font-size: 0.82em; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🏨 PMS Onboarding Automation V1.2</h1>
+</div>
+
+<div class="container">
+
+    <!-- Step 1: Create Submission -->
+    <div class="step">
+        <h2>Step 1: Create Onboarding Submission</h2>
+        <form id="createSubmissionForm">
+            <div class="form-grid">
+                <div>
+                    <label for="propertyName">Property Name</label>
+                    <input type="text" id="propertyName" required value="The Grand Test Hotel">
+                </div>
+                <div>
+                    <label for="propertyCode">Property Code</label>
+                    <input type="text" id="propertyCode" required value="GRAND01">
+                </div>
+            </div>
+            <label for="pmsType">PMS Type</label>
+            <select id="pmsType"></select>
+
+            <label for="contactEmail">Contact Email</label>
+            <input type="text" id="contactEmail" required value="tech@grandhotel.com">
+
+            <button type="submit">Create Submission</button>
+        </form>
+        <div id="submissionStatus" class="status hidden"></div>
+    </div>
+
+    <!-- Step 2: Analyze Sample File & Generate XSLT -->
+    <div id="analyzeStep" class="step hidden">
+        <h2>Step 2: Analyze Sample File &amp; Generate XSLT</h2>
+
+        <!-- Sample XSLT info banner — always visible once Step 2 opens -->
+        <div class="info-box">
+            <strong>📄 Sample Reference XSLT</strong>
+            Download a fully-annotated reference XSLT that demonstrates correct namespace declarations
+            (<code>xmlns:xs="http://www.w3.org/2001/XMLSchema"</code>, <code>xmlns:fn</code>,
+            <code>exclude-result-prefixes</code>), JSON→XML XPath rules, date splitting, status mapping,
+            and other common patterns. Upload it as the <em>Reference XSLT</em> below so the AI mirrors
+            its structure when generating your custom mapping.
+            <div style="margin-top:0.6rem;">
+                <button type="button" id="downloadSampleXsltBtn"
+                    style="margin-top:0; background-color:#28a745; padding:0.5rem 1.1rem; font-size:0.9em;">
+                    ⬇ Download Sample Reference XSLT
+                </button>
+            </div>
+        </div>
+
+        <form id="analyzeForm">
+            <label for="submissionId">Submission ID</label>
+            <input type="text" id="submissionId" readonly>
+
+            <label for="sampleFile">Raw Sample File <span style="color:#dc3545;">*</span> (JSON, CSV, TXT)</label>
+            <p class="field-hint">Your actual PMS raw data file — the AI identifies all source fields from this.</p>
+            <input type="file" id="sampleFile" accept=".json,.csv,.txt" required>
+
+            <label for="outputTemplate">Output Template (XML / JSON / XSD / TXT — recommended)</label>
+            <p class="field-hint">
+                Upload the canonical target structure (XML or JSON). The AI uses it as the authoritative output shape
+                and generates an XSLT that maps your raw file to this template. For JSON templates, the XSLT will output JSON format.
+            </p>
+            <input type="file" id="outputTemplate" accept=".xml,.json,.xsd,.txt">
+
+            <!-- Reference XSLT upload box -->
+            <div class="ref-xslt-box">
+                <label for="referenceXslt">
+                    📎 Reference XSLT — Style Guide (optional, but strongly recommended)
+                </label>
+                <p class="field-hint">
+                    Upload the <strong>Sample Reference XSLT</strong> downloaded above (or any existing XSLT).
+                    The AI will mirror its <code>xmlns:xs</code> / <code>xmlns:fn</code> namespace declarations,
+                    <code>xsl:variable</code> patterns, <code>xsl:choose</code> value mappings, and coding
+                    style when generating the new XSLT for your data.
+                </p>
+                <input type="file" id="referenceXslt" accept=".xslt,.xsl,.xml" style="margin-top:0.5rem;">
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" style="margin-top:0;">🔍 Analyze &amp; Generate XSLT</button>
+            </div>
+        </form>
+
+        <div id="analyzeStatus" class="status hidden"></div>
+
+        <div id="xsltResult" class="hidden">
+            <div class="output-header">
+                <h3>Generated XSLT</h3>
+                <div class="output-actions">
+                    <button type="button" id="copyXsltButton" class="btn-secondary">📋 Copy</button>
+                    <button type="button" id="downloadXsltButton">⬇ Download XSLT</button>
+                </div>
+            </div>
+            <div id="xsltMeta" class="output-meta"></div>
+            <pre id="xsltBlock" class="output-pre"></pre>
+            <p class="field-hint" style="margin-top:0.5rem;">
+                💡 Test this XSLT in <strong>Step 4</strong> — upload your raw JSON and this XSLT file
+                to see a live transformed output preview.
+            </p>
+        </div>
+    </div>
+
+    <!-- Step 3: Upload XSLT -->
+    <div class="step">
+        <h2>Step 3: Upload Manually Created XSLT</h2>
+        <p>If you have written or refined an XSLT file, upload it directly.</p>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
+            <a href="xslt-upload.html" target="_blank"><button style="margin-top:0;">Upload XSLT</button></a>
+            <button type="button" id="downloadSampleXsltBtn2"
+                style="margin-top:0; background-color:#28a745; padding:0.7rem 1.3rem;">
+                ⬇ Download Sample Reference XSLT
+            </button>
+        </div>
+        <p class="field-hint" style="margin-top:0.5rem;">
+            Need a starting point? Download the Sample Reference XSLT, fill in the TODO sections, and upload it above.
+        </p>
+    </div>
+
+    <!-- Step 4: Apply XSLT to JSON -->
+    <div class="step">
+        <h2>Step 4: Apply XSLT to JSON — Live Output Preview</h2>
+        <p style="color:#6c757d; margin-bottom:1rem;">
+            Upload your raw JSON and an XSLT stylesheet. The server converts the JSON to XML,
+            applies the XSLT, and displays the transformed output below.
+        </p>
+        <form id="applyXsltForm">
+            <label for="rawJsonFile">Raw JSON File <span style="color:#dc3545;">*</span></label>
+            <p class="field-hint">The same raw JSON used in Step 2.</p>
+            <input type="file" id="rawJsonFile" accept=".json,.txt" required>
+
+            <label for="xsltFileInput">XSLT Stylesheet <span style="color:#dc3545;">*</span></label>
+            <p class="field-hint">Upload the XSLT generated in Step 2 or a manually created one from Step 3.</p>
+            <input type="file" id="xsltFileInput" accept=".xslt,.xsl,.xml" required>
+
+            <div class="btn-row">
+                <button type="submit" style="margin-top:0;">▶ Apply XSLT &amp; Preview Output</button>
+            </div>
+        </form>
+
+        <div id="applyXsltStatus" class="status hidden"></div>
+
+        <div id="applyXsltResult" class="hidden">
+            <div class="output-header">
+                <h3>Output Preview</h3>
+                <div class="output-actions">
+                    <button type="button" id="copyOutputButton" class="btn-secondary">📋 Copy</button>
+                    <button type="button" id="downloadOutputButton">⬇ Download XML</button>
+                </div>
+            </div>
+            <div id="outputMeta" class="output-meta"></div>
+            <pre id="transformedOutput" class="output-pre"></pre>
+        </div>
+    </div>
+
+    <!-- Step 5: XSLT Adaptation (Generic Template Approach) -->
+    <div class="step">
+        <h2>Step 5: XSLT Adaptation — Generic Template Approach</h2>
+        
+        <div class="info-box">
+            <strong>🚀 New: Generic Template Adaptation</strong>
+            Upload your raw JSON and the system will automatically detect the business domain (Room Reservation, SPA, FOLIO, etc.),
+            load a pre-built generic XSLT template for that domain, and adapt it to work with your specific JSON structure.
+            This approach eliminates the need to upload reference XSLT or output templates.
+            <ul style="margin:0.5rem 0 0 1.5rem; padding:0;">
+                <li>Automatically detects business domain from JSON structure</li>
+                <li>Uses semantic field mapping to match your JSON to the template</li>
+                <li>AI fills placeholders with correct XPath expressions</li>
+                <li>Validates the adapted XSLT before returning</li>
+            </ul>
+        </div>
+
+        <form id="adaptXsltForm">
+            <label for="adaptRawJsonFile">Raw JSON File <span style="color:#dc3545;">*</span></label>
+            <p class="field-hint">Your actual PMS raw JSON data file.</p>
+            <input type="file" id="adaptRawJsonFile" accept=".json,.txt" required>
+
+            <div class="domain-override-box">
+                <label for="domainOverrideSelect">🎯 Domain Override <span style="color:#6c757d; font-weight:normal;">(optional)</span></label>
+                <p class="field-hint">
+                    Leave as <strong>Auto-detect</strong> to let the system determine the domain from your JSON.
+                    Select a specific domain only if you know the data type — the system will validate your choice
+                    and warn you if it does not match, then generate XSLT for the correct domain automatically.
+                </p>
+                <select id="domainOverrideSelect">
+                    <option value="AUTO_DETECT">🔍 Auto-detect (recommended)</option>
+                    <option value="ROOM_RESERVATION">🏨 Room Reservation</option>
+                    <option value="SPA_RESERVATION">💆 SPA Reservation</option>
+                    <option value="FOLIO">🧾 Folio</option>
+                    <option value="GOLF_RESERVATION">⛳ Golf Reservation</option>
+                    <option value="RESTAURANT" disabled>🍽️ Restaurant (coming soon)</option>
+                    <option value="ACTIVITY" disabled>🏃 Activity (coming soon)</option>
+                </select>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" style="margin-top:0;" class="btn-success">🔄 Adapt XSLT Using Generic Template</button>
+            </div>
+        </form>
+
+        <div id="adaptStatus" class="status hidden"></div>
+
+        <div id="adaptResult" class="hidden">
+            <div class="output-header">
+                <h3>Adapted XSLT</h3>
+                <div class="output-actions">
+                    <button type="button" id="copyAdaptedXsltButton" class="btn-secondary">📋 Copy</button>
+                    <button type="button" id="downloadAdaptedXsltButton">⬇ Download XSLT</button>
+                </div>
+            </div>
+            <div id="adaptMeta" class="output-meta"></div>
+            <pre id="adaptedXsltBlock" class="output-pre"></pre>
+
+            <!-- Mismatch warning — shown only when user-selected domain ≠ auto-detected -->
+            <div id="mismatchWarning" class="mismatch-banner hidden">
+                <strong>⚠️ Domain Mismatch Detected</strong>
+                <p style="margin:0.4rem 0 0.4rem; font-size:0.875em;">
+                    The domain you selected does not match this raw JSON.
+                    XSLT was generated for the system-detected domain: <strong id="mismatchUsedDomain"></strong>.
+                </p>
+                <pre id="mismatchNoteBlock"></pre>
+            </div>
+
+            <!-- Detection scores panel -->
+            <div id="scoresPanel" class="hidden" style="margin-top:1.25rem;">
+                <div style="font-weight:600; margin-bottom:0.5rem; font-size:0.875em; color:#495057;">📊 Domain Detection Scores</div>
+                <div id="scoresBlock"></div>
+                <p class="field-hint" style="margin-top:0.4rem;">Scores show how strongly each domain matched your JSON field names. The system always uses the highest-scoring domain.</p>
+            </div>
+
+            <div id="mappingDetails" class="hidden" style="margin-top:1.5rem;">
+                <div class="output-header">
+                    <h3>Field Mapping Details</h3>
+                </div>
+                <pre id="mappingBlock" class="output-pre" style="max-height:300px;"></pre>
+            </div>
+
+            <div id="validationDetails" class="hidden" style="margin-top:1rem;">
+                <div class="output-header">
+                    <h3>Validation Results</h3>
+                </div>
+                <div id="validationBlock" class="status"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 6: Test XSLT Live -->
+    <div class="step">
+        <h2>Step 6: Test XSLT Live</h2>
+        <p style="margin-top:0; color:#495057; font-size:0.9em;">Run your adapted XSLT against a raw JSON payload and preview the transformed output instantly — no external tools needed.</p>
+
+        <div class="test-run-row">
+            <button type="button" id="useAdaptedXsltBtn" class="btn-secondary" style="margin-top:0;">⬆ Use XSLT from Step 5</button>
+            <label>📂 JSON payload: <input type="file" id="testJsonFileInput" accept=".json,.txt"></label>
+            <button type="button" id="runTransformBtn" class="btn-success" style="margin-top:0; padding:0.55rem 1.4rem; font-size:1em;">▶ Run Transform</button>
+        </div>
+
+        <div id="testTransformStatus" class="status hidden" style="margin-top:0.75rem;"></div>
+
+        <div class="test-panes">
+
+            <!-- Pane 1: XSLT -->
+            <div class="test-pane">
+                <div class="test-pane-header">
+                    <h4>📄 XSLT</h4>
+                    <div class="pane-btns">
+                        <button type="button" id="copyXsltPaneBtn" class="btn-secondary" title="Copy">📋</button>
+                        <button type="button" id="clearXsltPaneBtn" class="btn-secondary" title="Clear">✕</button>
+                    </div>
+                </div>
+                <div class="test-pane-body">
+                    <textarea id="testXsltPane" spellcheck="false" placeholder="Paste XSLT here, or click &#39;Use XSLT from Step 5&#39; above…"></textarea>
+                </div>
+            </div>
+
+            <!-- Pane 2: Raw JSON -->
+            <div class="test-pane">
+                <div class="test-pane-header">
+                    <h4>📋 Raw JSON Input</h4>
+                    <div class="pane-btns">
+                        <button type="button" id="copyJsonPaneBtn" class="btn-secondary" title="Copy">📋</button>
+                        <button type="button" id="clearJsonPaneBtn" class="btn-secondary" title="Clear">✕</button>
+                    </div>
+                </div>
+                <div class="test-pane-body">
+                    <textarea id="testJsonPane" spellcheck="false" placeholder="Paste raw JSON here, or use the &#39;JSON payload&#39; file picker above…"></textarea>
+                </div>
+            </div>
+
+            <!-- Pane 3: Output -->
+            <div class="test-pane">
+                <div class="test-pane-header">
+                    <h4>✅ Output</h4>
+                    <div class="pane-btns">
+                        <button type="button" id="copyOutputPaneBtn" class="btn-secondary" title="Copy">📋</button>
+                        <button type="button" id="downloadOutputPaneBtn" class="btn-secondary" title="Download">⬇</button>
+                    </div>
+                </div>
+                <div class="test-pane-body">
+                    <pre id="testOutputPane" class="test-output-pre" style="color:#6c757d; font-style:italic;">Run the transform to see the output here.</pre>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const API_BASE = window.location.origin;
+    let currentSubmissionId = '';
+
+    // ── DOM refs ──────────────────────────────────────────────────────────────
+    const pmsTypeSelect        = document.getElementById('pmsType');
+    const createSubmissionForm = document.getElementById('createSubmissionForm');
+    const submissionStatusDiv  = document.getElementById('submissionStatus');
+    const analyzeStepDiv       = document.getElementById('analyzeStep');
+    const submissionIdInput    = document.getElementById('submissionId');
+    const analyzeForm          = document.getElementById('analyzeForm');
+    const analyzeStatusDiv     = document.getElementById('analyzeStatus');
+    const xsltResultDiv        = document.getElementById('xsltResult');
+    const xsltBlock            = document.getElementById('xsltBlock');
+    const xsltMeta             = document.getElementById('xsltMeta');
+    const downloadXsltButton   = document.getElementById('downloadXsltButton');
+    const copyXsltButton       = document.getElementById('copyXsltButton');
+
+    // XSLT Adaptation refs
+    const adaptXsltForm        = document.getElementById('adaptXsltForm');
+    const adaptStatusDiv       = document.getElementById('adaptStatus');
+    const adaptResultDiv       = document.getElementById('adaptResult');
+    const adaptedXsltBlock     = document.getElementById('adaptedXsltBlock');
+    const adaptMeta            = document.getElementById('adaptMeta');
+    const mappingDetailsDiv    = document.getElementById('mappingDetails');
+    const mappingBlock         = document.getElementById('mappingBlock');
+    const validationDetailsDiv  = document.getElementById('validationDetails');
+    const validationBlock       = document.getElementById('validationBlock');
+    const copyAdaptedXsltButton     = document.getElementById('copyAdaptedXsltButton');
+    const downloadAdaptedXsltButton  = document.getElementById('downloadAdaptedXsltButton');
+    const domainOverrideSelect       = document.getElementById('domainOverrideSelect');
+    const mismatchWarning            = document.getElementById('mismatchWarning');
+    const mismatchUsedDomain         = document.getElementById('mismatchUsedDomain');
+    const mismatchNoteBlock          = document.getElementById('mismatchNoteBlock');
+    const scoresPanel                = document.getElementById('scoresPanel');
+    const scoresBlock                = document.getElementById('scoresBlock');
+
+    // ── Load PMS Types ────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch(`${API_BASE}/api/pms/types`);
+            const result = await response.json();
+            if (result.success && result.data) {
+                result.data.forEach(pms => {
+                    const option = document.createElement('option');
+                    option.value = pms.type;
+                    option.textContent = pms.displayName;
+                    pmsTypeSelect.appendChild(option);
+                });
+            }
+        } catch (e) {
+            submissionStatusDiv.innerHTML = `Failed to load PMS types: ${e.message}`;
+            submissionStatusDiv.className = 'status error';
+        }
+    });
+
+    // ── Step 1: Create Submission ─────────────────────────────────────────────
+    createSubmissionForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submissionStatusDiv.className = 'status hidden';
+        analyzeStepDiv.className = 'step hidden';
+
+        const payload = {
+            propertyName: document.getElementById('propertyName').value,
+            propertyCode: document.getElementById('propertyCode').value,
+            contactEmail: document.getElementById('contactEmail').value,
+            pmsType: pmsTypeSelect.value,
+            connectivityConfig: {
+                method: 'API_PULL',
+                authMethod: 'NONE',
+                inputFormat: 'JSON',
+                dataTypes: ['RESERVATION'],
+                frequency: 'DAILY'
+            }
+        };
+
+        try {
+            const response = await fetch(`${API_BASE}/api/onboarding/submissions`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            if (!result.success) throw new Error(result.message || 'Failed to create submission.');
+
+            currentSubmissionId = result.data.submissionId;
+            submissionStatusDiv.innerHTML =
+                `✅ <strong>Success!</strong> Submission created — ID: <strong>${currentSubmissionId}</strong>. Proceed to Step 2.`;
+            submissionStatusDiv.className = 'status success';
+            submissionIdInput.value = currentSubmissionId;
+            analyzeStepDiv.className = 'step';
+            analyzeStepDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        } catch (err) {
+            submissionStatusDiv.innerHTML = `<strong>Error:</strong> ${err.message}`;
+            submissionStatusDiv.className = 'status error';
+        }
+    });
+
+    // ── Download Sample Reference XSLT ───────────────────────────────────────
+    async function downloadSampleXslt() {
+        try {
+            const response = await fetch(`${API_BASE}/api/onboarding/ai/sample-xslt`);
+            if (!response.ok) throw new Error(`Server returned ${response.status}`);
+            const blob = await response.blob();
+            triggerDownload(blob, 'sample-reference.xslt');
+        } catch (err) {
+            alert(`Failed to download sample XSLT: ${err.message}`);
+        }
+    }
+    document.getElementById('downloadSampleXsltBtn').addEventListener('click', downloadSampleXslt);
+    document.getElementById('downloadSampleXsltBtn2').addEventListener('click', downloadSampleXslt);
+
+    // ── Step 2: Analyze & Generate XSLT ──────────────────────────────────────
+    analyzeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        analyzeStatusDiv.className = 'status hidden';
+        xsltResultDiv.className = 'hidden';
+        xsltMeta.textContent = '';
+
+        const sampleFileInput     = document.getElementById('sampleFile');
+        const outputTemplateInput = document.getElementById('outputTemplate');
+        const referenceXsltInput  = document.getElementById('referenceXslt');
+
+        if (!sampleFileInput.files.length) {
+            analyzeStatusDiv.innerHTML = 'Please select a raw sample file.';
+            analyzeStatusDiv.className = 'status error';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('sampleFile', sampleFileInput.files[0]);
+        if (outputTemplateInput.files.length)  formData.append('outputTemplate', outputTemplateInput.files[0]);
+        if (referenceXsltInput.files.length)   formData.append('referenceXslt', referenceXsltInput.files[0]);
+
+        try {
+            analyzeStatusDiv.innerHTML = '⏳ Analyzing… this may take 20–60 seconds.';
+            analyzeStatusDiv.className = 'status';
+
+            const t0 = performance.now();
+            const response = await fetch(`${API_BASE}/api/onboarding/ai/analyze/${currentSubmissionId}`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            const elapsed = Math.round(performance.now() - t0);
+
+            if (!result.success) throw new Error(result.message || 'Analysis failed.');
+
+            const contextNotes = [];
+            if (outputTemplateInput.files.length) contextNotes.push('output template used');
+            if (referenceXsltInput.files.length)  contextNotes.push('reference XSLT style guide applied');
+
+            analyzeStatusDiv.innerHTML =
+                `✅ Analysis complete in ${elapsed} ms` +
+                (contextNotes.length ? ` (${contextNotes.join(', ')})` : '') + '.';
+            analyzeStatusDiv.className = 'status success';
+
+            if (result.data && result.data.xslt) {
+                xsltBlock.textContent = result.data.xslt;
+                const lines = result.data.xslt.split('\n').length;
+                xsltMeta.textContent =
+                    `Generated XSLT — ${lines} lines` +
+                    ` | Source: ${sampleFileInput.files[0].name}` +
+                    (outputTemplateInput.files.length ? ` | Template: ${outputTemplateInput.files[0].name}` : '') +
+                    (referenceXsltInput.files.length  ? ` | Reference: ${referenceXsltInput.files[0].name}` : '');
+                xsltResultDiv.className = '';
+                xsltResultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                let msg = '⚠ No XSLT was generated.';
+                if (result.data && result.data.transformationHints && result.data.transformationHints.length) {
+                    msg += '\n\nTransformation Hints:\n• ' + result.data.transformationHints.join('\n• ');
+                }
+                xsltBlock.textContent = msg;
+                xsltMeta.textContent = 'No XSLT generated — review hints above.';
+                xsltResultDiv.className = '';
+            }
+
+        } catch (err) {
+            analyzeStatusDiv.innerHTML = `<strong>Error:</strong> ${err.message}`;
+            analyzeStatusDiv.className = 'status error';
+        }
+    });
+
+    // ── Copy / Download generated XSLT ───────────────────────────────────────
+    copyXsltButton.addEventListener('click', () => copyToClipboard(xsltBlock.textContent, copyXsltButton));
+    downloadXsltButton.addEventListener('click', () => {
+        const fname = `transform-${currentSubmissionId || 'output'}.xslt`;
+        triggerDownload(new Blob([xsltBlock.textContent], { type: 'application/xml' }), fname);
+    });
+
+    // ── Step 4: Apply XSLT to JSON ────────────────────────────────────────────
+    const applyXsltForm        = document.getElementById('applyXsltForm');
+    const applyXsltStatus      = document.getElementById('applyXsltStatus');
+    const applyXsltResult      = document.getElementById('applyXsltResult');
+    const transformedOutput    = document.getElementById('transformedOutput');
+    const downloadOutputButton = document.getElementById('downloadOutputButton');
+    const copyOutputButton     = document.getElementById('copyOutputButton');
+    const outputMeta           = document.getElementById('outputMeta');
+
+    applyXsltForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        applyXsltStatus.className = 'status hidden';
+        applyXsltResult.className = 'hidden';
+        outputMeta.textContent = '';
+
+        const jsonFileInput = document.getElementById('rawJsonFile');
+        const xsltFileInput = document.getElementById('xsltFileInput');
+
+        if (!jsonFileInput.files.length || !xsltFileInput.files.length) {
+            applyXsltStatus.innerHTML = 'Please select both a JSON file and an XSLT file.';
+            applyXsltStatus.className = 'status error';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('jsonFile', jsonFileInput.files[0]);
+        formData.append('xsltFile', xsltFileInput.files[0]);
+
+        try {
+            applyXsltStatus.innerHTML = '⏳ Applying transformation…';
+            applyXsltStatus.className = 'status';
+
+            const t0 = performance.now();
+            const response = await fetch(`${API_BASE}/api/onboarding/ai/apply-xslt`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            const elapsed = Math.round(performance.now() - t0);
+
+            if (!result.success) throw new Error(result.message || 'Transformation failed.');
+
+            const outputXml = result.data.result || '';
+            const lines     = outputXml.split('\n').length;
+            const bytes     = new Blob([outputXml]).size;
+
+            applyXsltStatus.innerHTML =
+                `✅ Transformation successful — ${lines} lines, ${formatBytes(bytes)}, ${elapsed} ms`;
+            applyXsltStatus.className = 'status success';
+
+            transformedOutput.textContent = outputXml;
+            outputMeta.textContent =
+                `JSON: ${jsonFileInput.files[0].name}  |  XSLT: ${xsltFileInput.files[0].name}`;
+            applyXsltResult.className = '';
+            applyXsltResult.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        } catch (err) {
+            applyXsltStatus.innerHTML = `<strong>Error:</strong> ${err.message}`;
+            applyXsltStatus.className = 'status error';
+        }
+    });
+
+    copyOutputButton.addEventListener('click', () => copyToClipboard(transformedOutput.textContent, copyOutputButton));
+    downloadOutputButton.addEventListener('click', () => {
+        triggerDownload(new Blob([transformedOutput.textContent], { type: 'application/xml' }), 'transformed-output.xml');
+    });
+
+    // ── Step 5: XSLT Adaptation (Generic Template Approach) ───────────────────
+    adaptXsltForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        adaptStatusDiv.className = 'status hidden';
+        adaptResultDiv.className = 'hidden';
+        mappingDetailsDiv.className = 'hidden';
+        validationDetailsDiv.className = 'hidden';
+        mismatchWarning.className = 'mismatch-banner hidden';
+        scoresPanel.className = 'hidden';
+
+        const adaptJsonFileInput = document.getElementById('adaptRawJsonFile');
+
+        if (!adaptJsonFileInput.files.length) {
+            adaptStatusDiv.innerHTML = 'Please select a raw JSON file.';
+            adaptStatusDiv.className = 'status error';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('rawJsonFile', adaptJsonFileInput.files[0]);
+        formData.append('domainOverride', domainOverrideSelect.value);
+
+        try {
+            adaptStatusDiv.innerHTML = '⏳ Detecting domain and adapting XSLT… this may take 30–60 seconds.';
+            adaptStatusDiv.className = 'status';
+
+            const t0 = performance.now();
+            const response = await fetch(`${API_BASE}/api/xslt-adaptation`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            const elapsed = Math.round(performance.now() - t0);
+
+            if (!result.success) throw new Error(result.message || 'XSLT adaptation failed.');
+
+            const domainUsed = result.data.usedDomain || result.data.detectedDomain;
+            const mismatchBadge = result.data.domainMismatch
+                ? ` <span class="badge-mismatch">⚠ domain mismatch</span>` : '';
+            adaptStatusDiv.innerHTML =
+                `✅ Adaptation complete in ${elapsed} ms — Domain: <strong>${domainUsed}</strong>${mismatchBadge}`;
+            adaptStatusDiv.className = 'status success';
+
+            // Display adapted XSLT
+            if (result.data.adaptedXslt) {
+                adaptedXsltBlock.textContent = result.data.adaptedXslt;
+                const lines = result.data.adaptedXslt.split('\n').length;
+                adaptMeta.textContent =
+                    `Adapted XSLT — ${lines} lines` +
+                    ` | Domain: ${domainUsed}` +
+                    (result.data.requestedDomain && result.data.requestedDomain !== domainUsed
+                        ? ` (selected: ${result.data.requestedDomain})` : '') +
+                    ` | Source: ${adaptJsonFileInput.files[0].name}`;
+                adaptResultDiv.className = '';
+
+                // Show mismatch warning
+                if (result.data.domainMismatch && result.data.mismatchNote) {
+                    mismatchUsedDomain.textContent = domainUsed;
+                    mismatchNoteBlock.textContent = result.data.mismatchNote;
+                    mismatchWarning.className = 'mismatch-banner';
+                }
+
+                // Show detection scores
+                if (result.data.detectionScores) {
+                    renderScores(result.data.detectionScores, domainUsed);
+                    scoresPanel.className = '';
+                }
+
+                adaptResultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                // Display mapping details
+                if (result.data.mappings && result.data.mappings.length > 0) {
+                    const mappingSummary = result.data.mappings.map(m => 
+                        `${m.placeholderName}: ${m.generatedXPath || 'UNMAPPED'} (confidence: ${(m.confidenceScore * 100).toFixed(0)}%, status: ${m.status})`
+                    ).join('\n');
+                    mappingBlock.textContent = mappingSummary;
+                    mappingDetailsDiv.className = '';
+                }
+
+                // Display validation results
+                if (result.data.validation) {
+                    const validation = result.data.validation;
+                    if (validation.valid) {
+                        validationBlock.innerHTML = '✅ Validation passed — All placeholders filled correctly.';
+                        validationBlock.className = 'status success';
+                    } else {
+                        validationBlock.innerHTML = '⚠ Validation issues:\n• ' + validation.errors.join('\n• ');
+                        validationBlock.className = 'status error';
+                    }
+                    validationDetailsDiv.className = '';
+                }
+            } else {
+                adaptStatusDiv.innerHTML = '⚠ No adapted XSLT was returned.';
+                adaptStatusDiv.className = 'status error';
+            }
+
+        } catch (err) {
+            adaptStatusDiv.innerHTML = `<strong>Error:</strong> ${err.message}`;
+            adaptStatusDiv.className = 'status error';
+        }
+    });
+
+    // ── Copy / Download adapted XSLT ───────────────────────────────────────────
+    copyAdaptedXsltButton.addEventListener('click', () => copyToClipboard(adaptedXsltBlock.textContent, copyAdaptedXsltButton));
+    downloadAdaptedXsltButton.addEventListener('click', () => {
+        const fname = `adapted-xslt-${Date.now()}.xslt`;
+        triggerDownload(new Blob([adaptedXsltBlock.textContent], { type: 'application/xml' }), fname);
+    });
+
+    // ── Step 6: Test XSLT Live ────────────────────────────────────────────────
+    const testXsltPane        = document.getElementById('testXsltPane');
+    const testJsonPane        = document.getElementById('testJsonPane');
+    const testOutputPane      = document.getElementById('testOutputPane');
+    const testTransformStatus = document.getElementById('testTransformStatus');
+    const runTransformBtn     = document.getElementById('runTransformBtn');
+
+    document.getElementById('useAdaptedXsltBtn').addEventListener('click', () => {
+        const xslt = adaptedXsltBlock.textContent.trim();
+        if (!xslt) {
+            testTransformStatus.innerHTML = '⚠ No adapted XSLT yet — complete Step 5 first.';
+            testTransformStatus.className = 'status error';
+            return;
+        }
+        testXsltPane.value = xslt;
+        testTransformStatus.innerHTML = '✅ XSLT loaded from Step 5. Now load JSON and click ▶ Run Transform.';
+        testTransformStatus.className = 'status success';
+        document.getElementById('testXsltPane').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.getElementById('testJsonFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                testJsonPane.value = JSON.stringify(JSON.parse(ev.target.result), null, 2);
+            } catch {
+                testJsonPane.value = ev.target.result;
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    document.getElementById('clearXsltPaneBtn').addEventListener('click', () => { testXsltPane.value = ''; });
+    document.getElementById('clearJsonPaneBtn').addEventListener('click', () => { testJsonPane.value = ''; });
+    document.getElementById('copyXsltPaneBtn').addEventListener('click',   () => copyToClipboard(testXsltPane.value,        document.getElementById('copyXsltPaneBtn')));
+    document.getElementById('copyJsonPaneBtn').addEventListener('click',   () => copyToClipboard(testJsonPane.value,        document.getElementById('copyJsonPaneBtn')));
+    document.getElementById('copyOutputPaneBtn').addEventListener('click', () => copyToClipboard(testOutputPane.textContent, document.getElementById('copyOutputPaneBtn')));
+    document.getElementById('downloadOutputPaneBtn').addEventListener('click', () => {
+        const txt = testOutputPane.textContent;
+        if (txt && !txt.startsWith('Run the transform')) {
+            triggerDownload(new Blob([txt], { type: 'application/json' }), `transform-output-${Date.now()}.json`);
+        }
+    });
+
+    runTransformBtn.addEventListener('click', async () => {
+        const xsltContent = testXsltPane.value.trim();
+        const jsonContent = testJsonPane.value.trim();
+
+        if (!xsltContent) {
+            testTransformStatus.innerHTML = '⚠ XSLT pane is empty — paste XSLT or click &#39;Use XSLT from Step 5&#39;.';
+            testTransformStatus.className = 'status error';
+            return;
+        }
+        if (!jsonContent) {
+            testTransformStatus.innerHTML = '⚠ JSON pane is empty — paste JSON or load a file.';
+            testTransformStatus.className = 'status error';
+            return;
+        }
+
+        testTransformStatus.innerHTML = '⏳ Running transformation…';
+        testTransformStatus.className = 'status';
+        testOutputPane.textContent = '⏳ Processing…';
+        testOutputPane.style.color = '';
+        testOutputPane.style.fontStyle = '';
+        runTransformBtn.disabled = true;
+
+        try {
+            const formData = new FormData();
+            formData.append('jsonFile', new Blob([jsonContent], { type: 'application/json' }), 'payload.json');
+            formData.append('xsltFile', new Blob([xsltContent], { type: 'application/xml'  }), 'transform.xslt');
+
+            const t0 = performance.now();
+            const response = await fetch(`${API_BASE}/api/onboarding/ai/apply-xslt`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            const elapsed = Math.round(performance.now() - t0);
+
+            if (!result.success) throw new Error(result.message || 'Transformation failed.');
+
+            const raw = result.data?.result || '';
+            let display = raw;
+            try { display = JSON.stringify(JSON.parse(raw), null, 2); } catch { /* not JSON — show raw */ }
+
+            const lines = display.split('\n').length;
+            const bytes = new Blob([display]).size;
+            testTransformStatus.innerHTML = `✅ Transform complete — ${lines} lines, ${formatBytes(bytes)}, ${elapsed} ms`;
+            testTransformStatus.className = 'status success';
+            testOutputPane.textContent = display;
+            testOutputPane.style.color = '';
+            testOutputPane.style.fontStyle = '';
+
+        } catch (err) {
+            testTransformStatus.innerHTML = `<strong>❌ Transform failed:</strong> ${err.message}`;
+            testTransformStatus.className = 'status error';
+            testOutputPane.textContent = `Error: ${err.message}`;
+            testOutputPane.style.color = '#dc3545';
+            testOutputPane.style.fontStyle = 'normal';
+        } finally {
+            runTransformBtn.disabled = false;
+        }
+    });
+
+    // ── Utilities ─────────────────────────────────────────────────────────────
+    async function copyToClipboard(text, btn) {
+        try { await navigator.clipboard.writeText(text); }
+        catch {
+            const ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 2000);
+    }
+
+    function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function renderScores(scores, usedDomain) {
+        const vals = Object.values(scores).filter(v => v > 0);
+        const maxScore = vals.length ? Math.max(...vals) : 1;
+        scoresBlock.innerHTML = Object.entries(scores)
+            .filter(([, v]) => v > 0)
+            .sort(([, a], [, b]) => b - a)
+            .map(([domain, score]) => {
+                const pct = Math.round(score / maxScore * 100);
+                const isUsed = domain === usedDomain;
+                const label = domain.replace(/_/g, ' ');
+                return `<div class="score-row">
+                    <span class="score-label">${label}${isUsed ? ' <span class="badge-used">used</span>' : ''}</span>
+                    <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+                    <span class="score-val">${(score * 100).toFixed(0)}%</span>
+                </div>`;
+            }).join('');
+    }
+
+    function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+</script>
+</body>
+</html>

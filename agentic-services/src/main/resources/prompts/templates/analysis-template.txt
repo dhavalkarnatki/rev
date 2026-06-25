@@ -1,0 +1,48 @@
+{{SYSTEM_INSTRUCTIONS}}
+
+{{ROLE_DEFINITIONS}}
+
+## Canonical Target Structure
+{{CANONICAL_EXAMPLE}}
+
+{{#if OUTPUT_TEMPLATE}}
+## User-Provided Output Template
+Filename: {{OUTPUT_TEMPLATE_FILENAME}}
+{{OUTPUT_TEMPLATE_CONTENT}}
+{{/if}}
+
+{{#if REFERENCE_XSLT}}
+## Reference XSLT Style Guide
+Filename: {{REFERENCE_XSLT_FILENAME}}
+{{REFERENCE_XSLT_CONTENT}}
+{{/if}}
+
+## Source Input Rules
+{{SOURCE_XML_RULES}}
+
+## Onboarding Request
+- Submission ID: {{SUBMISSION_ID}}
+- Property: {{PROPERTY_NAME}} ({{PROPERTY_CODE}})
+- PMS Type: {{PMS_TYPE}}
+- Connectivity: {{CONNECTIVITY_METHOD}}
+- Input Format: {{INPUT_FORMAT}}
+- Data Types: {{DATA_TYPES}}
+- Frequency: {{FREQUENCY}}
+
+## Tool Results
+{{TOOL_RESULTS}}
+
+## Sample Data
+{{SAMPLE_CONTENT}}
+
+## Instructions
+1. Use tool results and sample data for accurate analysis
+2. List all identified fields from sample
+3. Provide mapping hints with confidence scores
+4. Flag validation warnings
+5. Create detailed Jira draft
+6. Provide transformation hints
+7. Generate XSLT if output template provided
+8. List recommended next steps
+
+{{OUTPUT_FORMAT_SCHEMA}}

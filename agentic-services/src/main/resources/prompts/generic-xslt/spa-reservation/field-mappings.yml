@@ -1,0 +1,403 @@
+# Field Mappings for SPA Reservation Generic XSLT Template
+# Defines target output schema and semantic keywords for AI field mapping
+
+output_schema:
+  root: spaReservationUpdatedEvent.spaReservation
+  message_type: V1_SPA_RESERVATION_EVENT
+  output_method: text  # JSON output via xml-to-json()
+
+fields:
+  # Reservation ID
+  - path: id.accountId
+    type: string
+    required: true
+    source: connection_data
+    description: Account ID from connection configuration
+
+  - path: id.sourceSystemSpaReservationId
+    type: string
+    required: true
+    semantic_keywords:
+      - reservation_id
+      - reservationId
+      - spa_id
+      - booking_id
+      - bookingId
+      - id
+
+  - path: id.sourceSystemId
+    type: string
+    required: true
+    source: connection_data
+    description: Source system version number from connection configuration
+
+  # External IDs
+  - path: externalIds[].externalId
+    type: string
+    required: false
+    semantic_keywords:
+      - external_id
+      - externalId
+      - confirmation_number
+      - ref_number
+
+  # Source System Metadata
+  - path: sourceSystemType
+    type: string
+    required: true
+    source: hardcoded
+    value: SPA_RESERVATION_SOURCE_SYSTEM_TYPE_SPA_RESERVATION_SYSTEM
+
+  - path: sourceSystemVendor
+    type: string
+    required: true
+    source: connection_data
+
+  - path: sourceSystemProduct
+    type: string
+    required: true
+    source: connection_data
+
+  - path: sourceSystemCreatedAt
+    type: string
+    required: false
+    semantic_keywords:
+      - booking_date
+      - bookingDate
+      - created_at
+      - createdAt
+      - booked_date
+
+  - path: sourceSystemCreatedBy
+    type: string
+    required: false
+    semantic_keywords:
+      - booked_by
+      - bookedBy
+      - created_by
+      - createdBy
+
+  - path: sourceSystemLastModifiedAt
+    type: string
+    required: false
+    semantic_keywords:
+      - last_updated_at
+      - lastUpdatedAt
+      - modified_at
+      - updatedAt
+      - updated_at
+
+  # Status
+  - path: statusCode
+    type: string
+    required: true
+    semantic_keywords:
+      - reservation_status
+      - status
+      - statusCode
+      - spa_status
+    description: Mapped via status lookup table to SPA_RESERVATION_STATUS_CODE_* enum
+
+  # Booking metadata
+  - path: bookedAt
+    type: string
+    required: false
+    semantic_keywords:
+      - booking_date
+      - bookingDate
+      - booked_date
+
+  - path: reservationSource
+    type: string
+    required: false
+    semantic_keywords:
+      - booking_channel
+      - bookingChannel
+      - source
+      - channel
+      - reservation_source
+
+  - path: blockCode
+    type: string
+    required: false
+    semantic_keywords:
+      - block_code
+      - blockCode
+      - group_code
+      - block
+
+  - path: cancelationNumber
+    type: string
+    required: false
+    semantic_keywords:
+      - cancelation_number
+      - cancellation_number
+      - cancel_number
+
+  - path: canceledAt
+    type: string
+    required: false
+    semantic_keywords:
+      - canceled_at
+      - cancelled_at
+      - cancel_date
+
+  # SPA Treatment (spaTreatments[0])
+  - path: spaTreatments[].numberOfAdults
+    type: string
+    required: false
+    semantic_keywords:
+      - No_of_spa_guests
+      - num_guests
+      - numberOfAdults
+      - adults
+      - guests
+
+  - path: spaTreatments[].locationName
+    type: string
+    required: false
+    semantic_keywords:
+      - treatment_location
+      - location
+      - spa_name
+      - facility
+
+  - path: spaTreatments[].roomType
+    type: string
+    required: false
+    semantic_keywords:
+      - room_type
+      - roomType
+      - room
+
+  - path: spaTreatments[].roomNumber
+    type: string
+    required: false
+    semantic_keywords:
+      - room_type
+      - roomType
+      - room_number
+      - roomNumber
+
+  - path: spaTreatments[].startAt
+    type: string
+    required: false
+    semantic_keywords:
+      - reservation_start_time
+      - start_time
+      - startTime
+      - start_at
+
+  - path: spaTreatments[].endAt
+    type: string
+    required: false
+    semantic_keywords:
+      - reservation_end_time
+      - end_time
+      - endTime
+      - end_at
+
+  - path: spaTreatments[].revenueFromRateBeforeTaxes
+    type: object
+    required: false
+    semantic_keywords:
+      - spa_revenue
+      - revenue
+      - amount
+      - price
+
+  - path: spaTreatments[].revenueFromRateAfterTaxes
+    type: object
+    required: false
+    semantic_keywords:
+      - spa_revenue
+      - tax
+      - total
+
+  - path: spaTreatments[].requiredDepositAmount
+    type: object
+    required: false
+    semantic_keywords:
+      - required_deposit_amount
+      - deposit
+
+  - path: spaTreatments[].remainingBalance
+    type: object
+    required: false
+    semantic_keywords:
+      - remaining_balance
+      - balance
+
+  - path: spaTreatments[].spaTreatmentServices[].rateCode
+    type: string
+    required: false
+    semantic_keywords:
+      - RateCode
+      - rateCode
+      - rate_code
+      - rate
+
+  # Guests (from profile array)
+  - path: spaTreatments[].guests[].id.sourceSystemProfileId
+    type: string
+    required: false
+    semantic_keywords:
+      - profileId
+      - profile_id
+      - guestId
+      - guest_id
+
+  - path: spaTreatments[].guests[].namePrefix
+    type: string
+    required: false
+    semantic_keywords:
+      - title
+      - namePrefix
+      - salutation
+      - prefix
+
+  - path: spaTreatments[].guests[].firstName
+    type: string
+    required: true
+    semantic_keywords:
+      - firstName
+      - first_name
+      - given_name
+
+  - path: spaTreatments[].guests[].middleName
+    type: string
+    required: false
+    semantic_keywords:
+      - middleName
+      - middle_name
+
+  - path: spaTreatments[].guests[].lastName
+    type: string
+    required: true
+    semantic_keywords:
+      - lastName
+      - last_name
+      - surname
+      - family_name
+
+  - path: spaTreatments[].guests[].gender
+    type: string
+    required: false
+    semantic_keywords:
+      - gender
+      - sex
+    description: Use generateGender template — handles M/F/Male/Female → PROFILE_GENDER_*
+
+  - path: spaTreatments[].guests[].companyName
+    type: string
+    required: false
+    semantic_keywords:
+      - company_name
+      - company
+      - organization
+
+  - path: spaTreatments[].guests[].languages
+    type: array
+    required: false
+    semantic_keywords:
+      - primaryLanguage
+      - language
+      - languages
+
+  - path: spaTreatments[].guests[].emailAddresses[].emailAddress.id.emailAddress
+    type: string
+    required: false
+    semantic_keywords:
+      - emailAddress
+      - email
+      - email_address
+
+  - path: spaTreatments[].guests[].phoneNumbers[].phoneNumber.id.phoneNumber
+    type: string
+    required: false
+    semantic_keywords:
+      - phoneNumber
+      - phone
+      - phone_number
+      - mobile
+
+  - path: spaTreatments[].guests[].phoneNumbers[].phoneNumberTechnologyTypeLoose
+    type: string
+    required: false
+    semantic_keywords:
+      - phoneType
+      - phone_type
+      - type
+
+  - path: spaTreatments[].guests[].postalAddresses[].postalAddress.line1
+    type: string
+    required: false
+    semantic_keywords:
+      - address1
+      - address_line1
+      - street
+
+  - path: spaTreatments[].guests[].postalAddresses[].postalAddress.locality
+    type: string
+    required: false
+    semantic_keywords:
+      - city
+      - locality
+      - town
+
+  - path: spaTreatments[].guests[].postalAddresses[].postalAddress.region
+    type: string
+    required: false
+    semantic_keywords:
+      - state
+      - region
+      - county
+
+  - path: spaTreatments[].guests[].postalAddresses[].postalAddress.country
+    type: string
+    required: false
+    semantic_keywords:
+      - country
+      - countryCode
+
+  - path: spaTreatments[].guests[].postalAddresses[].postalAddress.postalCode
+    type: string
+    required: false
+    semantic_keywords:
+      - zipCode
+      - zip
+      - postal_code
+      - postcode
+
+  # Notes
+  - path: notes[].body
+    type: string
+    required: false
+    semantic_keywords:
+      - notes
+      - note
+      - comments
+      - remarks
+
+  # User Defined Fields
+  - path: userDefinedFields[].name
+    type: string
+    required: false
+    semantic_keywords:
+      - spa_treatment_booked
+      - treatment_name
+      - service_name
+
+  - path: userDefinedFields[].valueString
+    type: string
+    required: false
+    semantic_keywords:
+      - spa_treatment_booked
+      - treatment_name
+      - service_name
+
+array_paths:
+  profile: spaTreatments[].guests[]
+  emailAddresses: spaTreatments[].guests[].emailAddresses[]
+  phoneNumbers: spaTreatments[].guests[].phoneNumbers[]
+  postalAddresses: spaTreatments[].guests[].postalAddresses[]

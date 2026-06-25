@@ -1,0 +1,130 @@
+[
+  {
+    "spaReservationUpdatedEvent": {
+      "spaReservation": {
+        "id": {
+          "accountId": "13474890",
+          "sourceSystemSpaReservationId": "2979557",
+          "sourceSystemId": "0"
+        },
+        "externalIds": [
+          {
+            "externalId": "2931043HRT427415"
+          }
+        ],
+        "sourceSystemType": "SPA_RESERVATION_SOURCE_SYSTEM_TYPE_SPA_RESERVATION_SYSTEM",
+        "sourceSystemVendor": "HART",
+        "sourceSystemProduct": "HART",
+        "sourceSystemCreatedAt": "2025-08-20T18:07:30.007Z",
+        "sourceSystemCreatedBy": "cloud-reservations.net",
+        "sourceSystemLastModifiedAt": "2025-09-02T09:55:05.07Z",
+        "statusCode": "SPA_RESERVATION_STATUS_CODE_CHECKED_OUT",
+        "bookedAt": "2025-08-20T18:07:30.007Z",
+        "reservationSource": "Website",
+        "blockCode": "Ridley Ian Mr",
+        "spaTreatments": [
+          {
+            "numberOfAdults": "1",
+            "locationName": "Elan Spa",
+            "roomType": "Room 1",
+            "roomNumber": "Room 1",
+            "revenueFromRateBeforeTaxes": {
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+              "units": "115",
+              "nanos": "000000000"
+            },
+            "revenueFromRateAfterTaxes": {
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+              "units": "115",
+              "nanos": "000000000"
+            },
+            "requiredDepositAmount": {
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+              "units": "0",
+              "nanos": "000000000"
+            },
+            "remainingBalance": {
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+              "units": "0",
+              "nanos": "000000000"
+            },
+            "spaTreatmentServices": [
+              {
+                "rateCode": "7"
+              }
+            ],
+            "guests": [
+              {
+                "id": {
+                  "accountId": "13474890",
+                  "sourceSystemProfileId": "3285922",
+                  "sourceSystemId": "0"
+                },
+                "sourceSystemType": "PROFILE_SOURCE_SYSTEM_TYPE_SPA_RESERVATION_SYSTEM",
+                "sourceSystemVendor": "HART",
+                "sourceSystemProduct": "HART",
+                "namePrefix": "Mr",
+                "firstName": "Ian",
+                "lastName": "Ridley",
+                "gender": "PROFILE_GENDER_MALE",
+                "emailAddresses": [
+                  {
+                    "emailAddress": {
+                      "id": {
+                        "emailAddress": "accident2happen@hotmail.co.uk"
+                      }
+                    },
+                    "isPrimary": "true",
+                    "emailAddressTypeStrict": "PROFILE_EMAIL_ADDRESS_TYPE_UNSPECIFIED",
+                    "subscriptions": [
+                      {
+                        "subscriptionStatus": "CONTACT_METHOD_SUBSCRIPTION_STATUS_EXPLICIT_CONSENT",
+                        "subscriptionSource": "CONTACT_METHOD_SUBSCRIPTION_SOURCE_UNSPECIFIED"
+                      }
+                    ]
+                  }
+                ],
+                "phoneNumbers": [
+                  {
+                    "phoneNumber": {
+                      "id": {
+                        "phoneNumber": "07845009173"
+                      }
+                    },
+                    "isPrimary": "true",
+                    "phoneNumberTechnologyTypeLoose": "Mobile",
+                    "phoneNumberTechnologyTypeStrict": "PROFILE_PHONE_NUMBER_TECHNOLOGY_TYPE_UNSPECIFIED"
+                  }
+                ],
+                "postalAddresses": [
+                  {
+                    "postalAddress": {
+                      "line1": "12 Westover Street",
+                      "locality": "Upper Heyford, Bices",
+                      "region": "Oxfordshire",
+                      "country": "GB",
+                      "postalCode": "Ox255by"
+                    },
+                    "isPrimary": "true"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "body": "{20/08/2025} by [WEB]: Cart ID: 25672\r\n",
+            "type": "notes"
+          }
+        ],
+        "userDefinedFields": [
+          {
+            "name": "spa_treatment_booked",
+            "valueString": "My Kinda Skin"
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:fn="http://www.w3.org/2005/xpath-functions"
+    exclude-result-prefixes="xs fn">
+    
+    <xsl:output method="xml" indent="yes" encoding="UTF-8"/>
+    <xsl:strip-space elements="*"/>
+    
+    <xsl:template match="/">
+        <canonical>
+            <reservations>
+                <xsl:for-each select="/root/reservations/reservation">
+                    <reservation>
+                        <reservationId>
+                            <xsl:value-of select="normalize-space(reservationId)"/>
+                        </reservationId>
+                        <propertyCode>
+                            <xsl:value-of select="normalize-space(propertyCode)"/>
+                        </propertyCode>
+                        <status>
+                            <xsl:value-of select="normalize-space(status)"/>
+                        </status>
+                    </reservation>
+                </xsl:for-each>
+            </reservations>
+        </canonical>
+    </xsl:template>
+</xsl:stylesheet>

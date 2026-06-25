@@ -1,0 +1,127 @@
+[
+  {
+    "golfReservationUpdatedEvent": {
+      "golfReservation": {
+        "id": {
+          "accountId": "HART",
+          "sourceSystemGolfReservationId": "72202",
+          "sourceSystemId": "0"
+        },
+        "sourceSystemType": "GOLF_RESERVATION_SOURCE_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM",
+        "sourceSystemVendor": "HART",
+        "sourceSystemProduct": "HART",
+        "sourceSystemCreatedAt": "2025-08-11T09:41:16.000Z",
+        "sourceSystemCreatedBy": "JWashbrook",
+        "sourceSystemLastModifiedAt": "2025-09-01T09:12:18.000Z",
+        "statusCode": "GOLF_RESERVATION_STATUS_CODE_RESERVED",
+        "bookedAt": "2025-08-11T09:41:16.000Z",
+        "bookedBy": "JWashbrook",
+        "market": "Members only",
+        "teeTimes": [
+          {
+            "id": {
+              "golfReservationId": {
+                "sourceSystemGolfReservationId": "72202"
+              }
+            },
+            "numberOfAdults": "2",
+            "golfCourse": "First Tee",
+            "courseStartingArea": "First",
+            "numberOfHoles": "8",
+            "startAt": "2025-08-11T08:00:00.000Z",
+            "rateCode": "551474",
+            "revenueFromRateBeforeTaxes": {
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+              "units": "35",
+              "nanos": "000000000"
+            },
+            "revenueFromRateAfterTaxes": {
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+              "units": "42",
+              "nanos": "000000000"
+            },
+            "revenueFromTaxes": [
+              {
+                "revenueFromTax": {
+                  "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+                  "units": "7",
+                  "nanos": "000000000"
+                }
+              }
+            ],
+            "requiredDepositAmount": {
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+              "units": "0",
+              "nanos": "000000000"
+            },
+            "remainingBalance": {
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_GBP",
+              "units": "0",
+              "nanos": "000000000"
+            },
+            "players": [
+              {
+                "id": {
+                  "accountId": "HART",
+                  "sourceSystemProfileId": "3240552",
+                  "sourceSystemId": "0"
+                },
+                "sourceSystemType": "PROFILE_SOURCE_SYSTEM_TYPE_CUSTOMER_RELATIONSHIP_MANAGEMENT",
+                "sourceSystemVendor": "HART",
+                "sourceSystemProduct": "HART",
+                "namePrefix": "Mr",
+                "firstName": "Reginald",
+                "lastName": "Paley",
+                "gender": "PROFILE_GENDER_MALE",
+                "dateOfBirth": {
+                  "day": "23",
+                  "month": "05",
+                  "year": "1952"
+                },
+                "emailAddresses": [
+                  {
+                    "emailAddress": {
+                      "id": {
+                        "emailAddress": "k.paley1954@gmail.com"
+                      }
+                    },
+                    "isPrimary": "true",
+                    "emailAddressTypeStrict": "PROFILE_EMAIL_ADDRESS_TYPE_UNSPECIFIED",
+                    "subscriptions": [
+                      {
+                        "subscriptionStatus": "CONTACT_METHOD_SUBSCRIPTION_STATUS_UNSPECIFIED",
+                        "subscriptionSource": "CONTACT_METHOD_SUBSCRIPTION_SOURCE_UNSPECIFIED"
+                      }
+                    ]
+                  }
+                ],
+                "phoneNumbers": [
+                  {
+                    "phoneNumber": {
+                      "id": {
+                        "phoneNumber": "07729847127"
+                      }
+                    },
+                    "isPrimary": "true",
+                    "phoneNumberTechnologyTypeLoose": "Mobile",
+                    "phoneNumberTechnologyTypeStrict": "PROFILE_PHONE_NUMBER_TECHNOLOGY_TYPE_UNSPECIFIED"
+                  }
+                ],
+                "postalAddresses": [
+                  {
+                    "postalAddress": {
+                      "country": "GB"
+                    },
+                    "isPrimary": "true"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "notes": [],
+        "userDefinedFields": []
+      }
+    }
+  }
+]

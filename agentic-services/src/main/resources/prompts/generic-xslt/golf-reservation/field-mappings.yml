@@ -1,0 +1,377 @@
+# Field Mappings for Golf Reservation Generic XSLT Template
+# Defines target output schema and semantic keywords for AI field mapping
+
+output_schema:
+  root: golfReservationUpdatedEvent.golfReservation
+  message_type: V1_GOLF_RESERVATION_EVENT
+  output_method: text  # JSON output via xml-to-json()
+
+fields:
+  # Reservation ID
+  - path: id.accountId
+    type: string
+    required: true
+    source: connection_data
+    description: Account ID from connection configuration
+
+  - path: id.sourceSystemGolfReservationId
+    type: string
+    required: true
+    semantic_keywords:
+      - reservation_id
+      - reservationId
+      - golf_id
+      - booking_id
+      - bookingId
+      - id
+
+  - path: id.sourceSystemId
+    type: string
+    required: true
+    source: connection_data
+
+  # External IDs
+  - path: externalIds[].externalId
+    type: string
+    required: false
+    semantic_keywords:
+      - external_id
+      - externalId
+      - confirmation_number
+      - ref_number
+
+  # Source System Metadata
+  - path: sourceSystemType
+    type: string
+    required: true
+    source: hardcoded
+    value: GOLF_RESERVATION_SOURCE_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM
+
+  - path: sourceSystemVendor
+    type: string
+    required: true
+    source: connection_data
+
+  - path: sourceSystemProduct
+    type: string
+    required: true
+    source: connection_data
+
+  - path: sourceSystemCreatedAt
+    type: string
+    required: false
+    semantic_keywords:
+      - booking_date
+      - bookingDate
+      - created_at
+      - createdAt
+      - booked_date
+
+  - path: sourceSystemCreatedBy
+    type: string
+    required: false
+    semantic_keywords:
+      - booked_by
+      - bookedBy
+      - created_by
+      - createdBy
+
+  - path: sourceSystemLastModifiedAt
+    type: string
+    required: false
+    semantic_keywords:
+      - last_updated_at
+      - lastUpdatedAt
+      - modified_at
+      - updatedAt
+
+  # Status
+  - path: statusCode
+    type: string
+    required: true
+    semantic_keywords:
+      - status
+      - reservation_status
+      - statusCode
+    description: Mapped via status lookup to GOLF_RESERVATION_STATUS_CODE_* enum
+
+  # Booking metadata
+  - path: bookedAt
+    type: string
+    required: false
+    semantic_keywords:
+      - booking_date
+      - bookingDate
+      - booked_date
+
+  - path: bookedBy
+    type: string
+    required: false
+    semantic_keywords:
+      - booked_by
+      - bookedBy
+      - booked_user
+
+  - path: market
+    type: string
+    required: false
+    semantic_keywords:
+      - marketing
+      - market
+      - market_segment
+      - segment
+
+  # Tee Times (teeTimes[0])
+  - path: teeTimes[].numberOfAdults
+    type: string
+    required: false
+    semantic_keywords:
+      - number_of_players
+      - noofPlayers
+      - numberOfAdults
+      - players
+      - adults
+
+  - path: teeTimes[].golfCourse
+    type: string
+    required: false
+    semantic_keywords:
+      - Course_name
+      - course_name
+      - courseName
+      - golf_course
+
+  - path: teeTimes[].courseStartingArea
+    type: string
+    required: false
+    semantic_keywords:
+      - course_starting_area
+      - startHole
+      - start_hole
+      - starting_area
+
+  - path: teeTimes[].numberOfHoles
+    type: string
+    required: false
+    semantic_keywords:
+      - number_of_holes
+      - numberOfHoles
+      - holes
+
+  - path: teeTimes[].startAt
+    type: string
+    required: false
+    semantic_keywords:
+      - reservation_date_time
+      - scheduleTime
+      - tee_time
+      - start_time
+      - startAt
+    description: Time-only field (HH:MM) — must be combined with booking_date for ISO dateTime
+
+  - path: teeTimes[].rateCode
+    type: string
+    required: false
+    semantic_keywords:
+      - rate_code
+      - rateCode
+      - RateCode
+      - rate
+
+  - path: teeTimes[].revenueFromRateBeforeTaxes
+    type: object
+    required: false
+    semantic_keywords:
+      - revenue
+      - greenFee
+      - green_fee
+      - amount
+
+  - path: teeTimes[].revenueFromRateAfterTaxes
+    type: object
+    required: false
+    semantic_keywords:
+      - revenue
+      - tax
+      - total
+
+  - path: teeTimes[].revenueFromOtherSpend[].revenueFromOtherSpendBeforeTaxes
+    type: object
+    required: false
+    semantic_keywords:
+      - other_revenue
+      - otherFee
+      - cartFee
+      - cart_fee
+
+  - path: teeTimes[].revenueFromTaxes[].revenueFromTax
+    type: object
+    required: false
+    semantic_keywords:
+      - tax
+      - taxes
+
+  - path: teeTimes[].requiredDepositAmount
+    type: object
+    required: false
+    semantic_keywords:
+      - required_deposit_amount
+      - deposit
+      - depositAmount
+
+  - path: teeTimes[].remainingBalance
+    type: object
+    required: false
+    semantic_keywords:
+      - remaining_balance
+      - balance
+
+  # Players (from profile array)
+  - path: teeTimes[].players[].id.sourceSystemProfileId
+    type: string
+    required: false
+    semantic_keywords:
+      - profileId
+      - profile_id
+      - playerId
+      - player_id
+
+  - path: teeTimes[].players[].namePrefix
+    type: string
+    required: false
+    semantic_keywords:
+      - title
+      - namePrefix
+      - salutation
+
+  - path: teeTimes[].players[].firstName
+    type: string
+    required: true
+    semantic_keywords:
+      - firstName
+      - first_name
+      - given_name
+
+  - path: teeTimes[].players[].middleName
+    type: string
+    required: false
+    semantic_keywords:
+      - middleName
+      - middle_name
+
+  - path: teeTimes[].players[].lastName
+    type: string
+    required: true
+    semantic_keywords:
+      - lastName
+      - last_name
+      - surname
+
+  - path: teeTimes[].players[].gender
+    type: string
+    required: false
+    semantic_keywords:
+      - gender
+      - sex
+    description: M/F/Male/Female/Other → PROFILE_GENDER_*
+
+  - path: teeTimes[].players[].dateOfBirthDay
+    type: string
+    required: false
+    semantic_keywords:
+      - dateOfBirth
+      - date_of_birth
+      - dob
+    description: Parsed from "Mon DD YYYY" format using month-name lookup block
+
+  - path: teeTimes[].players[].companyName
+    type: string
+    required: false
+    semantic_keywords:
+      - company_name
+      - company
+      - organization
+
+  - path: teeTimes[].players[].languages
+    type: array
+    required: false
+    semantic_keywords:
+      - primaryLanguage
+      - language
+
+  - path: teeTimes[].players[].emailAddresses[].emailAddress.id.emailAddress
+    type: string
+    required: false
+    semantic_keywords:
+      - emailAddress
+      - email
+      - email_address
+
+  - path: teeTimes[].players[].phoneNumbers[].phoneNumber.id.phoneNumber
+    type: string
+    required: false
+    semantic_keywords:
+      - phoneNumber
+      - phone
+      - mobile
+
+  - path: teeTimes[].players[].phoneNumbers[].phoneNumberTechnologyTypeLoose
+    type: string
+    required: false
+    semantic_keywords:
+      - phoneType
+      - phone_type
+      - type
+
+  - path: teeTimes[].players[].postalAddresses[].postalAddress.line1
+    type: string
+    required: false
+    semantic_keywords:
+      - address1
+      - address_line1
+      - street
+
+  - path: teeTimes[].players[].postalAddresses[].postalAddress.locality
+    type: string
+    required: false
+    semantic_keywords:
+      - city
+      - locality
+
+  - path: teeTimes[].players[].postalAddresses[].postalAddress.country
+    type: string
+    required: false
+    semantic_keywords:
+      - country
+      - countryCode
+
+  - path: teeTimes[].players[].postalAddresses[].postalAddress.postalCode
+    type: string
+    required: false
+    semantic_keywords:
+      - zipCode
+      - zip
+      - postal_code
+      - postcode
+
+  # Notes
+  - path: notes[].body
+    type: string
+    required: false
+    semantic_keywords:
+      - reservation_notes
+      - notes
+      - comments
+      - playerComments
+
+  # User Defined Fields
+  - path: userDefinedFields[]
+    type: array
+    required: false
+    description: Always output as empty array
+
+array_paths:
+  profile: teeTimes[].players[]
+  emailAddresses: teeTimes[].players[].emailAddresses[]
+  phoneNumbers: teeTimes[].players[].phoneNumbers[]
+  postalAddresses: teeTimes[].players[].postalAddresses[]

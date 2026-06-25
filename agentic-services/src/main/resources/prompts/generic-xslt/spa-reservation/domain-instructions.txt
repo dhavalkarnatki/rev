@@ -1,0 +1,121 @@
+SPA RESERVATION STEP-BY-STEP ADAPTATION GUIDE
+==============================================
+
+Step 1: Look at the Raw JSON Source Structure above and identify:
+- Does the JSON start with [ or {?
+- Find the SPA reservation top-level fields (spa_treatment_booked, reservation_start_time,
+  reservation_status, spa_revenue, booking_date, etc.)
+- Find the profile array — guests live inside fn:array[@key='profile']/fn:map
+- Find revenue fields: spa_revenue, tax, required_deposit_amount, remaining_balance
+
+Step 2: Based on what you see, generate INNER XPath (inside reservationMessage, relative to $reservationData):
+- If field is a string value: fn:string[@key='fieldName']
+- If field is a number value: fn:number[@key='fieldName']
+- If field is an object {...}: fn:map[@key='fieldName']
+- If field is an array [...]: fn:array[@key='fieldName']/fn:map
+- DO NOT start inner paths with $resultXML — use $reservationData as the context
+
+Step 3: For profile (guest) fields, use relative paths from within the xsl:for-each context:
+- The guest for-each iterates over: $reservationData/fn:array[@key='profile']/fn:map
+  (Replace 'profile' with the actual array key name found in the source JSON)
+- Inside the for-each, the current context IS the profile fn:map (one guest)
+- Use relative paths inside the loop: fn:string[@key='firstName'], fn:string[@key='emailAddress'], etc.
+- Do NOT use $reservationData/ prefix for profile fields inside the for-each
+
+Step 4: Datetime handling — read the source JSON value format carefully before choosing:
+
+CASE A — Full ISO datetime (e.g. "2025-09-02T09:55:05.07"):
+  Use directly: fcn:get8601DateTimeZone($reservationData/fn:string[@key='fieldName'])
+  Examples: booking_date, last_updated_at, canceled_at
+
+CASE B — Time-only (e.g. "10:00" or "13:30" — HH:MM format, NO date part):
+  NEVER pass a time-only value to fcn:get8601DateTimeZone — it requires a full dateTime.
+  REQUIRED: Combine the date from a full ISO field with the time field:
+    fcn:get8601DateTimeZone(concat(
+        substring($reservationData/fn:string[@key='last_updated_at'], 1, 10),
+        'T',
+        $reservationData/fn:string[@key='reservation_start_time'],
+        ':00.000'
+    ))
+  This produces "2025-09-02T10:00:00.000" — a valid ISO 8601 dateTime.
+  DO NOT append ':00.000' or ':00.0T0Z' directly to a time-only field — the result
+  is "10:00:00.000" or "10:00:00.0T0Z" which are NOT valid dateTimes.
+  Examples that need this treatment: reservation_start_time, reservation_end_time
+
+CASE C — Date-only (e.g. "2025-09-02" — YYYY-MM-DD format, NO time part):
+  Use formatToISO8601 template: xsl:call-template name="formatToISO8601"
+
+CASE D — DD/MM/YYYY format:
+  Use formatToISO8601 template: xsl:call-template name="formatToISO8601"
+
+Step 5: Verify your XPath against the actual JSON structure before outputting.
+
+For each placeholder — find the matching field in the raw JSON:
+- {{SOURCE_SPA_RESERVATION_ID_PATH}} : reservation ID field  → fn:number[@key='reservation_id']
+- {{SOURCE_EXTERNAL_ID_PATH}}         : external ID field    → fn:string[@key='external_id']
+- {{SOURCE_STATUS_PATH}}              : status field         → fn:string[@key='reservation_status']
+- {{SOURCE_CREATED_AT_PATH}}          : booking/created date → fn:string[@key='booking_date']
+- {{SOURCE_CREATED_BY_PATH}}          : created by user      → fn:string[@key='booked_by']
+- {{SOURCE_LAST_MODIFIED_AT_PATH}}    : last modified date   → fn:string[@key='last_updated_at']
+- {{SOURCE_BOOKED_AT_PATH}}           : booked date          → fn:string[@key='booking_date']
+- {{SOURCE_RESERVATION_SOURCE_PATH}}  : booking channel      → fn:string[@key='booking_channel']
+- {{SOURCE_BLOCK_CODE_PATH}}          : block/group code     → fn:string[@key='block_code']
+- {{SOURCE_CANCELATION_NUMBER_PATH}}  : cancellation number  → fn:string[@key='cancelation_number']
+- {{SOURCE_CANCELED_AT_PATH}}         : cancellation date    → fn:string[@key='canceled_at']
+- {{SOURCE_START_TIME_PATH}}          : start time           → fn:string[@key='reservation_start_time']
+- {{SOURCE_END_TIME_PATH}}            : end time             → fn:string[@key='reservation_end_time']
+- {{SOURCE_NUM_ADULTS_PATH}}          : guest count          → fn:number[@key='No_of_spa_guests']
+- {{SOURCE_LOCATION_NAME_PATH}}       : treatment location   → fn:string[@key='treatment_location']
+- {{SOURCE_ROOM_TYPE_PATH}}           : room/space type      → fn:string[@key='room_type']
+- {{SOURCE_REVENUE_PATH}}             : revenue amount       → fn:string[@key='spa_revenue']
+- {{SOURCE_TAX_PATH}}                 : tax amount           → fn:string[@key='tax']
+- {{SOURCE_DEPOSIT_PATH}}             : deposit amount       → fn:string[@key='required_deposit_amount']
+- {{SOURCE_BALANCE_PATH}}             : remaining balance    → fn:string[@key='remaining_balance']
+- {{SOURCE_RATE_CODE_PATH}}           : rate code            → fn:number[@key='RateCode']
+- {{SOURCE_PROFILE_ARRAY_PATH}}       : guest profile array  → fn:array[@key='profile']/fn:map
+- {{SOURCE_PROFILE_ID_PATH}}          : profile/guest ID     → fn:string[@key='profileId']
+- {{SOURCE_TITLE_PATH}}               : name title/prefix    → fn:string[@key='title']
+- {{SOURCE_FIRST_NAME_PATH}}          : first name           → fn:string[@key='firstName']
+- {{SOURCE_MIDDLE_NAME_PATH}}         : middle name          → fn:string[@key='middleName']
+- {{SOURCE_LAST_NAME_PATH}}           : last name            → fn:string[@key='lastName']
+- {{SOURCE_GENDER_PATH}}              : gender               → fn:string[@key='gender']
+- {{SOURCE_COMPANY_NAME_PATH}}        : company name         → fn:string[@key='company_name']
+- {{SOURCE_LANGUAGE_PATH}}            : language             → fn:string[@key='primaryLanguage']
+- {{SOURCE_EMAIL_PATH}}               : email address        → fn:string[@key='emailAddress'] (inside emailAddresses array)
+- {{SOURCE_EMAIL_PRIMARY_PATH}}       : email isPrimary      → fn:string[@key='isPrimary'] or hardcode 'true'
+- {{SOURCE_SUB_STATUS_PATH}}          : subscription status  → fn:string[@key='SubStatus']
+- {{SOURCE_PHONE_PATH}}               : phone number         → fn:string[@key='phoneNumber'] (inside phoneNumbers array)
+- {{SOURCE_PHONE_PRIMARY_PATH}}       : phone isPrimary      → fn:string[@key='isPrimary'] or hardcode 'true'
+- {{SOURCE_PHONE_TYPE_PATH}}          : phone type           → fn:string[@key='phoneType']
+- {{SOURCE_ADDRESS1_PATH}}            : address line 1       → fn:string[@key='address1']
+- {{SOURCE_ADDRESS2_PATH}}            : address line 2       → fn:string[@key='address2'] (if present, else '')
+- {{SOURCE_CITY_PATH}}                : city/locality        → fn:string[@key='city']
+- {{SOURCE_STATE_PATH}}               : state/region         → fn:string[@key='state']
+- {{SOURCE_COUNTRY_PATH}}             : country code         → fn:string[@key='country']
+- {{SOURCE_ZIP_PATH}}                 : postal/zip code      → fn:string[@key='zipCode']
+- {{SOURCE_ADDRESS_PRIMARY_PATH}}     : address isPrimary    → fn:string[@key='isPrimary'] or hardcode 'true'
+- {{SOURCE_NOTES_PATH}}               : notes/comments       → fn:string[@key='notes']
+- {{SOURCE_TREATMENT_NAME_PATH}}      : treatment/service name → fn:string[@key='spa_treatment_booked']
+
+NOTE: Replace the suggested values with the ACTUAL field names found in the raw JSON.
+The values above are defaults based on HART SPA — your source JSON may use different names.
+
+================================================================================
+SPA RESERVATION FUNCTION RULES
+================================================================================
+
+ALLOWED: fcn:get8601DateTimeZone() — this function IS defined in the spa generic template.
+- Use it for all FULL ISO datetime fields (booking_date, last_updated_at, canceled_at, etc.)
+- FORBIDDEN for spa: formatToISO8601 template is only for DD/MM/YYYY or YYYY-MM-DD date-only fields
+- FORBIDDEN for spa: fcn:formatToISO8601() — not defined, will cause compilation error
+
+================================================================================
+SPA RESERVATION STATUS CODE MAPPING
+================================================================================
+
+Map source status to SPA_RESERVATION_STATUS_CODE_* enum values:
+  "definite" or "reserved" → SPA_RESERVATION_STATUS_CODE_RESERVED
+  "check in"               → SPA_RESERVATION_STATUS_CODE_CHECKED_IN
+  "check out"              → SPA_RESERVATION_STATUS_CODE_CHECKED_OUT
+  "cancelled" or "canceled"→ SPA_RESERVATION_STATUS_CODE_CANCELED
+  (anything else)          → SPA_RESERVATION_STATUS_CODE_RESERVED

@@ -1,0 +1,350 @@
+ROOM RESERVATION XSLT ADAPTATION RULES
+
+These rules guide the AI in adapting the generic XSLT template to work with different source JSON structures.
+
+================================================================================
+STATUS CODE MAPPING RULES
+================================================================================
+
+Map source status codes to target status codes:
+- CANCELED: If cancellation_date is present and not in future, map to ROOM_RESERVATION_STATUS_CODE_CANCELED
+- CHECKED_OUT: If status is 'G', 'CHECKED_OUT', or 'checked_out', map to ROOM_RESERVATION_STATUS_CODE_CHECKED_OUT
+- IN_HOUSE: If status is 'I', 'IN_HOUSE', or 'in_house', map to ROOM_RESERVATION_STATUS_CODE_IN_HOUSE
+- RESERVED: Default to ROOM_RESERVATION_STATUS_CODE_RESERVED
+
+Common source status field names:
+- status, statusCode, reservation_status, restype, state
+
+IMPORTANT: Use comprehensive status mapping with multiple conditions:
+- Check for cancellation_date first
+- Support both uppercase and lowercase status codes
+- Support abbreviated status codes (G for CHECKED_OUT, I for IN_HOUSE)
+
+================================================================================
+RESERVATION ID GENERATION RULES
+================================================================================
+
+Generate sourceSystemRoomReservationId by:
+- Concatenating reservation number and sub-number if both exist: resno-subno
+- Using single reservation number if only one exists
+- Using confirmation code if reservation number not available
+
+Common source field names:
+- reservation_id, reservationId, resno, booking_id, bookingId, confirmation_number
+
+================================================================================
+DATE FORMAT CONVERSION RULES
+================================================================================
+
+Convert all dates to ISO8601 format: YYYY-MM-DDTHH:mm:ss.sssZ
+
+CRITICAL: NEVER use fcn:formatToISO8601 as a function call - it will cause compilation errors!
+ALWAYS use xsl:call-template for formatToISO8601:
+- FORBIDDEN: <xsl:value-of select="fcn:formatToISO8601(...)"/>
+- FORBIDDEN: <xsl:value-of select="fcn:formatToISO8601(fn:string[@key='salesdate'])"/>
+- REQUIRED: <xsl:call-template name="formatToISO8601">
+              <xsl:with-param name="dateTimeValue" select="fn:string[@key='salesdate']"/>
+            </xsl:call-template>
+
+When using formatToISO8601 inside xsl:value-of, use xsl:variable first:
+- CORRECT: <xsl:variable name="formattedDate">
+              <xsl:call-template name="formatToISO8601">
+                <xsl:with-param name="dateTimeValue" select="fn:string[@key='salesdate']"/>
+              </xsl:call-template>
+            </xsl:variable>
+            <xsl:value-of select="$formattedDate"/>
+
+DURATION CALCULATION RULES:
+CRITICAL: When calculating duration (number of days between dates), use days-from-duration function:
+- WRONG: (xs:date(departure) - xs:date(arrival))/xs:dayTimeDuration('P1D')
+- CORRECT: days-from-duration(xs:date(departure) - xs:date(arrival))
+- Example: <xsl:value-of select="days-from-duration(xs:date(replace(fn:string[@key='roomingListDepartureDate'], '(\d{2})/(\d{2})/(\d{4})', '$3-$2-$1')) - xs:date(replace(fn:string[@key='roomingListArrivalDate'], '(\d{2})/(\d{2})/(\d{4})', '$3-$2-$1')))"/>
+
+Supported input formats:
+- YYYY-MM-DD → YYYY-MM-DDT00:00:00.000Z
+- DD/MM/YYYY → YYYY-MM-DDT00:00:00.000Z
+- DD/MM/YYYY HH:mm:ss → YYYY-MM-DDTHH:mm:ss.000Z
+- YYYY-MM-DDTHH:mm:ss.sssZ → Keep as is
+
+For date objects (checkInDate, checkOutDate):
+- Extract year from positions 1-4 (YYYY-MM-DD format)
+- Extract month from positions 6-7 (YYYY-MM-DD format)
+- Extract day from positions 9-10 (YYYY-MM-DD format)
+
+Common date field names:
+- check_in, checkIn, checkindate, arrival_date, arrivalDate
+- check_out, checkOut, dateto, departure_date, departureDate
+- booked_at, bookedAt, salesdate, booking_date, createdAt
+- last_modified, lastModified, modified_at, updatedAt
+
+================================================================================
+GUEST COUNT RULES
+================================================================================
+
+Map guest count fields:
+- Adults: noofadults, number_of_adults, numberOfAdults, adults, adult_count
+- Children: noofchildren, number_of_children, numberOfChildren, children, child_count
+- Teenagers: noofteenagers, number_of_teenagers, numberOfTeenagers, teenagers
+- Infants: Default to 0 if not present
+
+Default to 0 if field is missing or invalid.
+
+================================================================================
+ROOM TYPE MAPPING RULES
+================================================================================
+
+Map room type codes directly:
+- category, room_type, roomType, room_code, roomCode
+- Preserve original casing unless system requires uppercase
+
+Common room type field names:
+- category, room_type, roomType, room_code, roomCode, room_category
+
+================================================================================
+CURRENCY HANDLING RULES
+================================================================================
+
+All currency values must be prefixed with: EXCHANGE_RATE_CURRENCY_CODE_
+- Convert currency code to uppercase
+- Example: USD → EXCHANGE_RATE_CURRENCY_CODE_USD
+- Example: EUR → EXCHANGE_RATE_CURRENCY_CODE_EUR
+- Default to EXCHANGE_RATE_CURRENCY_CODE_USD if currency not specified
+
+Revenue object structure:
+- units: Floor of the amount (integer part)
+- nanos: Decimal part * 1000000000 (default to 0 if no decimal)
+- currency: Prefixed currency code
+
+Common currency field names:
+- currency, currency_code, currencyCode
+
+================================================================================
+GENDER MAPPING RULES
+================================================================================
+
+Map gender codes to target enum values:
+- M, MALE, m, male → PROFILE_GENDER_MALE
+- F, FEMALE, f, female → PROFILE_GENDER_FEMALE
+- Other values → PROFILE_GENDER_UNSPECIFIED
+
+Common gender field names:
+- sex, gender, gender_code
+
+================================================================================
+PHONE NUMBER RULES
+================================================================================
+
+Phone number structure:
+- phoneNumber.phoneNumber: The actual phone number string
+- isPrimary: true for first phone, false for subsequent
+- phoneNumberTechnologyTypeStrict: PROFILE_PHONE_NUMBER_TECHNOLOGY_TYPE_VOICE
+- phoneNumberLocationTypeStrict: 
+  - HOME for landline (phone, phone1)
+  - MOBILE for mobile (mobile, mobile1)
+  - WORK for work phone
+  - FAX for fax
+
+Common phone field names:
+- phone, phone1, phone_number, phoneNumber
+- mobile, mobile1, mobile_phone
+- fax, fax_number
+
+================================================================================
+EMAIL ADDRESS RULES
+================================================================================
+
+Email address structure:
+- emailAddress.emailAddress: The actual email string
+- isPrimary: true for first email, false for subsequent
+- emailAddressTypeStrict: PROFILE_EMAIL_ADDRESS_TYPE_PERSONAL
+
+Common email field names:
+- email, email1, email_address, emailAddress
+- contact_email, primary_email
+
+================================================================================
+ADDRESS MAPPING RULES
+================================================================================
+
+Postal address structure:
+- postalAddress.locality: City name
+- postalAddress.postalCode: Postal/zip code
+- postalAddress.country: Country name
+- isPrimary: true for first address
+
+Common address field names:
+- city, locality, town, city_name
+- postal_code, postalCode, postcode, zip, zip_code
+- country, country_code, countryCode
+- street, address_line1, address1
+
+================================================================================
+EXTERNAL ID RULES
+================================================================================
+
+External ID classification:
+- GDS reservation numbers: externalSystemType = EXTERNAL_SYSTEM_TYPE_GLOBAL_DISTRIBUTION_SYSTEM, externalSystemProduct = GDS
+- CRS references: externalSystemType = EXTERNAL_SYSTEM_TYPE_CENTRAL_RESERVATION_SYSTEM, externalSystemProduct = channel
+- PMS IDs: externalSystemType = EXTERNAL_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM, externalSystemProduct = external_type
+
+Common external ID field names:
+- gdsresnumber, gds_reservation_number
+- externalreference, external_reference
+- externalid, external_id
+
+================================================================================
+ARRAY DETECTION RULES
+================================================================================
+
+Detect reservation array:
+- Look for keywords: reservations, RESERVATION, booking, BOOKING
+- Common paths: /root/reservations, /root/RESERVATION, /root/booking
+
+Detect room stays array:
+- Look for keywords: rooms, ROOMS, room_stays, roomStays, stays, STAYS
+- Common paths: /root/reservations/rooms, /root/RESERVATION/ROOMS
+
+Detect guests array:
+- Look for keywords: person, PERSON, guest, GUEST, guests, GUESTS
+- Common paths: /root/rooms/person, /root/ROOMS/PERSON
+
+Detect external IDs array:
+- Look for keywords: externalids, EXTERNALIDS, external_id
+- Common paths: /root/reservations/externalids
+
+CRITICAL ARRAY/OBJECT DETECTION RULE:
+Before generating ANY XPath expression, you MUST check if the field is an array [ ] or object { } in the raw JSON:
+- If field value has square brackets [ ] → it's an ARRAY → use fn:array[@key='FIELD']/fn:map
+- If field value has curly braces { } → it's an OBJECT → use fn:map[@key='FIELD']
+- Example: "ROOMS": {"ROOM": [...]} → ROOM is array → use fn:array[@key='ROOM']/fn:map
+- Example: "ORDERER": {...} → ORDERER is object → use fn:map[@key='ORDERER']
+- WRONG: fn:map[@key='ROOM'] for arrays (will match nothing)
+- WRONG: fn:array[@key='ORDERER'] for objects (will match nothing)
+- CRITICAL: NEVER use descendant axis // in xsl:for-each - always use direct child /
+
+CRITICAL ROOT STRUCTURE DETECTION:
+json-to-xml ALWAYS wraps the entire JSON in a root <fn:map> element with NO key attribute.
+You MUST include this root map in your XPath.
+
+Check if the raw JSON starts with [ (array) or { (object):
+- Root array [{...}, {...}] → json-to-xml produces $resultXML/fn:map/fn:array → use $resultXML/fn:map/fn:array/fn:map
+- Root object {"key": [...]} → json-to-xml produces $resultXML/fn:map/fn:map/fn:array → use $resultXML/fn:map/fn:map[@key='key']/fn:array[@key='child']/fn:map
+- Root object {"key": {...}} → json-to-xml produces $resultXML/fn:map/fn:map/fn:map → use $resultXML/fn:map/fn:map[@key='key']/fn:map[@key='child']
+- Example: IDB has root array [reservation1, reservation2] → use $resultXML/fn:map/fn:array/fn:map
+- Example: SIHOT has root object {"AUTOTASK": {"RESERVATION": {...}}} → use $resultXML/fn:map/fn:map[@key='AUTOTASK']/fn:map[@key='RESERVATION']
+- WRONG: $resultXML/fn:array/fn:map (missing root map)
+- WRONG: $resultXML/fn:map[@key='AUTOTASK']/fn:map[@key='RESERVATION'] (missing root map)
+
+================================================================================
+XPATH GENERATION RULES
+================================================================================
+
+When generating XPath expressions for JSON input:
+- Always use /root/ as the base for JSON input
+- Use @key selector for map keys: fn:map[@key='FIELD_NAME']
+- Use fn:string for string values: fn:string[@key='FIELD_NAME']
+- Use fn:number for numeric values: fn:number[@key='FIELD_NAME']
+- Navigate through nested maps: fn:map[@key='PARENT']/fn:map[@key='CHILD']
+- Navigate through arrays: fn:array[@key='ARRAY']/fn:map
+
+Examples:
+- /root/reservations/fn:map[@key='RESERVATION']
+- /root/reservations/fn:map[@key='RESERVATION']/fn:string[@key='resno']
+- /root/reservations/fn:map[@key='RESERVATION']/fn:map[@key='ROOMS']/fn:array[@key='ROOM']/fn:map (ROOM is array)
+
+================================================================================
+CONNECTION DATA RULES
+================================================================================
+
+IMPORTANT: DO NOT use jolt:cdata() or any custom jolt functions in generated XSLT.
+These functions are not available in standard Saxon XSLT processors.
+
+Connection data should use hardcoded values for local testing:
+- connectionAccountId: Use hardcoded value (e.g., 'SIHOT')
+- remoteSystemVendor: Use hardcoded value (e.g., 'SIHOT-PUSH')
+- remoteSystemProduct: Use hardcoded value (e.g., 'SIHOT-PUSH-PMS')
+- connectionRemoteSystemVersionNumber: Use hardcoded value (e.g., '737373')
+
+Example:
+<xsl:variable name="connectionAccountId"><xsl:value-of select="'SIHOT'"/></xsl:variable>
+
+These values should NOT be looked up in source JSON.
+
+================================================================================
+CONDITIONAL FIELD RULES
+================================================================================
+
+Only include fields if source data exists:
+- Use xsl:if test="field != ''" for optional fields
+- Use xsl:if test="field" for boolean checks
+- Use xsl:choose/xsl:when/xsl:otherwise for conditional logic
+
+Examples of conditional logic:
+- Only include cancellation policy if cancellation_date exists
+- Only include GDS external ID if gdsresnumber exists
+- Only include phone number if phone field is not empty
+
+================================================================================
+ARRAY HANDLING RULES
+================================================================================
+
+When iterating over arrays:
+- Use xsl:for-each with the array path
+- Use position() != last() to add comma between items
+- Handle empty arrays by not including the array if no items exist
+
+Examples:
+- <xsl:for-each select="array/path">
+- <xsl:if test="position() != last()">,</xsl:if>
+
+================================================================================
+SCIENTIFIC NOTATION HANDLING
+================================================================================
+
+The XSLT includes post-processing to replace scientific notation:
+- E8 → * 100000000
+- E7 → * 10000000
+- E9 → * 1000000000
+
+This is handled automatically in the main template.
+
+================================================================================
+HELPER TEMPLATE USAGE
+================================================================================
+
+Use provided helper templates for consistent formatting:
+- generateId: For ID objects with accountId, sourceSystemId, sourceSystemRoomReservationId
+- generateDate: For date objects with year, month, day components
+- generateRevenueObject: For revenue objects with units, nanos, currency
+- generateRoomStayId: For room stay IDs with roomReservationId and sourceSystemRoomStayId
+- formatToISO8601: For datetime string conversion to ISO8601 format
+
+================================================================================
+TODO COMMENT RULES
+================================================================================
+
+Add TODO comments for unmapped or uncertain fields:
+- TODO: Field mapping uncertain - verify source field name
+- TODO: Array structure unclear - may need manual adjustment
+- TODO: Date format may need conversion
+- TODO: Currency code not found - using default USD
+
+================================================================================
+VALIDATION CHECKLIST
+================================================================================
+
+Before completing XSLT adaptation, verify:
+1. All required fields are mapped
+2. All arrays have correct iteration paths
+3. All dates are converted to ISO8601
+4. All currencies are prefixed with EXCHANGE_RATE_CURRENCY_CODE_
+5. All status codes use correct enum values
+6. Connection data uses hardcoded values, not jolt:cdata()
+7. XPath expressions use @key for map keys
+8. Conditional logic handles missing fields gracefully
+9. Scientific notation post-processing is preserved
+10. Output structure matches canonical room reservation schema
+11. Helper templates are used for reusability
+12. Optional fields (tags, social media, anniversaries, userDefinedFields) are mapped if present
+13. No custom jolt functions are used in generated XSLT
+14. Comment syntax is valid XML

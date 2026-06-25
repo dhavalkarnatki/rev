@@ -1,0 +1,185 @@
+[
+  {
+    "roomReservationUpdatedEvent": {
+      "roomReservation": {
+        "id": {
+          "accountId": "100638234",
+          "sourceSystemRoomReservationId": "129747",
+          "sourceSystemId": 0
+        },
+        "sourceSystemType": "ROOM_RESERVATION_SOURCE_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM",
+        "sourceSystemVendor": "Revinate",
+        "sourceSystemProduct": "PE / INT",
+        "sourceSystemLastModifiedAt": "2025-09-26T17:19:53.000Z",
+        "statusCode": "ROOM_RESERVATION_STATUS_CODE_IN_HOUSE",
+        "confirmationCode": "129747",
+        "bookedAt": "2025-06-12T14:52:26.000Z",
+        "reservationSource": "SM: Sales Office",
+        "guaranteeCode": "DEFINITE",
+        "requestedBy": {
+          "id": {
+            "accountId": "100638234",
+            "sourceSystemProfileId": "SYSTEM",
+            "sourceSystemId": 0
+          },
+          "firstName": "System",
+          "lastName": "User",
+          "externalIds": [],
+          "tags": [],
+          "phoneNumbers": [],
+          "emailAddresses": [],
+          "postalAddresses": []
+        },
+        "externalIds": [
+          {
+            "externalId": "129747",
+            "externalIdType": "EXTERNAL_ID_TYPE_OTHER",
+            "externalSystemType": "EXTERNAL_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM",
+            "isGuestFacing": false
+          }
+        ],
+        "policies": [
+          {
+            "type": "ROOM_RESERVATION_POLICY_TYPE_CANCELATION",
+            "text": "Standard policy applies"
+          }
+        ],
+        "roomStays": [
+          {
+            "id": {
+              "roomReservationId": {
+                "accountId": "100638234",
+                "sourceSystemRoomReservationId": "129747",
+                "sourceSystemId": 0
+              },
+              "sourceSystemRoomStayId": "129747"
+            },
+            "statusCode": "ROOM_RESERVATION_STATUS_CODE_IN_HOUSE",
+            "checkInDate": {
+              "year": 2025,
+              "month": 9,
+              "day": 26
+            },
+            "checkOutDate": {
+              "year": 2025,
+              "month": 9,
+              "day": 28
+            },
+            "numberOfAdults": 1,
+            "numberOfChildren": 0,
+            "roomType": "DK",
+            "revenueFromRateBeforeTaxes": {
+              "units": 278,
+              "nanos": 0,
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_MYR"
+            },
+            "revenueFromRateAfterTaxes": {
+              "units": 297,
+              "nanos": 268000000,
+              "currency": "EXCHANGE_RATE_CURRENCY_CODE_MYR"
+            },
+            "guests": [
+              {
+                "id": {
+                  "accountId": "100638234",
+                  "sourceSystemProfileId": "90469",
+                  "sourceSystemId": 0
+                },
+                "profileType": "PROFILE_TYPE_CUSTOMER",
+                "sourceSystemType": "PROFILE_SOURCE_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM",
+                "sourceSystemVendor": "Revinate",
+                "sourceSystemProduct": "PE / INT",
+                "sourceSystemCreatedBy": "SYSTEM",
+                "sourceSystemCreatedAt": "2025-09-26T09:59:39.503216Z",
+                "firstName": "Rusidah Selamat",
+                "lastName": "",
+                "namePrefix": "CIK",
+                "dateOfBirthDay": 1,
+                "dateOfBirthMonth": 1,
+                "dateOfBirthYear": 1900,
+                "gender": "PROFILE_GENDER_UNSPECIFIED",
+                "nationality": "Malaysian",
+                "phoneNumbers": [],
+                "emailAddresses": [],
+                "postalAddresses": [
+                  {
+                    "postalAddress": {
+                      "postalCode": "",
+                      "country": "MALAYSIA",
+                      "revinateUuid": "d305832e69"
+                    },
+                    "subscriptions": [
+                      {
+                        "principalAccountId": "100638234",
+                        "sourceBrowserUserAgent": "System",
+                        "sourceIpAddress": "127.0.0.1"
+                      }
+                    ]
+                  }
+                ],
+                "externalIds": [
+                  {
+                    "externalId": "90469",
+                    "externalIdType": "EXTERNAL_ID_TYPE_OTHER",
+                    "externalSystemType": "EXTERNAL_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM",
+                    "externalSystemProduct": "PE / INT",
+                    "isGuestFacing": false
+                  }
+                ],
+                "tags": ["PRIMARY"]
+              }
+            ],
+            "ratePlans": [
+              {
+                "rateCode": "MTGPROMO24",
+                "startAt": "2024-08-01T00:00:00.000Z",
+                "durationValue": 1,
+                "durationUnit": "ROOM_STAY_DURATION_UNIT_DAY",
+                "isConfidential": false,
+                "rates": [
+                  {
+                    "amount": {
+                      "currency": "EXCHANGE_RATE_CURRENCY_CODE_MYR",
+                      "units": 278,
+                      "nanos": 0
+                    },
+                    "startDate": {
+                      "year": 2025,
+                      "month": 9,
+                      "day": 26
+                    },
+                    "durationValue": 1,
+                    "durationUnit": "ROOM_STAY_DURATION_UNIT_DAY"
+                  }
+                ]
+              }
+            ],
+            "roomStayServices": [
+              {
+                "inventoryCode": "DEFAULT",
+                "startAt": "2024-01-01T00:00:00Z",
+                "durationValue": 0,
+                "durationUnit": "ROOM_STAY_DURATION_UNIT_DAY",
+                "numberOfUnits": 1,
+                "revenueFromServiceBeforeTaxes": {
+                  "currency": "EXCHANGE_RATE_CURRENCY_CODE_MYR",
+                  "units": 0,
+                  "nanos": 0
+                },
+                "revenueFromServiceAfterTaxes": {
+                  "currency": "EXCHANGE_RATE_CURRENCY_CODE_MYR",
+                  "units": 0,
+                  "nanos": 0
+                },
+                "pricingType": "ROOM_STAY_SERVICE_PRICING_TYPE_UNSPECIFIED"
+              }
+            ],
+            "revenueFromOtherSpend": [],
+            "notes": [],
+            "userDefinedFields": []
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,213 @@
+You are an expert XSLT adaptation engineer.
+
+TASK: Fill in the placeholders in the generic XSLT template with correct XPath expressions
+that match the raw JSON structure, while preserving the exact output schema defined in the template.
+
+{{SYSTEM_INSTRUCTIONS}}
+
+{{ROLE_DEFINITIONS}}
+
+## Generic XSLT Template (with placeholders)
+{{GENERIC_XSLT_TEMPLATE}}
+
+## Expected Output Schema
+{{OUTPUT_SCHEMA_DEFINITION}}
+
+## Raw JSON Source Structure (INPUT - what you're transforming FROM)
+{{RAW_JSON_CONTENT}}
+
+## Raw JSON Schema Analysis (INPUT structure analysis)
+{{JSON_SCHEMA_ANALYSIS}}
+
+## Domain-Specific Rules
+{{DOMAIN_RULES}}
+
+## Canonical Example (TARGET OUTPUT - what the XSLT should produce)
+{{CANONICAL_EXAMPLE}}
+
+IMPORTANT: The canonical example above is the TARGET OUTPUT structure, NOT the source structure.
+You must map FROM the Raw JSON Source Structure TO the Canonical Example structure.
+Do NOT use paths from the canonical example in your XPath expressions.
+
+## Placeholder Mapping Requirements
+{{PLACEHOLDER_REQUIREMENTS}}
+
+CRITICAL: Saxon json-to-xml() root element depends on what the JSON root is:
+- JSON root OBJECT {}: root element is <fn:map>  → start paths with $resultXML/fn:map/...
+- JSON root ARRAY  []: root element is <fn:array> → start paths with $resultXML/fn:array/...
+  DO NOT add a /fn:map wrapper before fn:array for root arrays — there is none.
+
+NOTE: The outer for-each loop is inserted PROGRAMMATICALLY by the Java pipeline.
+DO NOT write your own for-each for the main reservation array.
+The programmatic loop was determined as: {{RESERVATION_CONTEXT_XPATH}}
+$reservationData is set to the context node (one fn:map = one reservation) from that XPath.
+ALL XPath expressions inside reservationMessage MUST be relative to $reservationData — no root prefix.
+
+JSON Structure Patterns (for INNER paths inside reservationMessage):
+- Root ARRAY [{...}]: loop = $resultXML/fn:array/fn:map → $reservationData IS the reservation fn:map at root
+- Root OBJECT + array {"res":[{...}]}: loop = $resultXML/fn:map/fn:array[@key='res']/fn:map → $reservationData IS the array element
+- Nested OBJECT no array {"AUTOTASK":{"RESERVATION":{...}}}: loop = $resultXML/fn:map/.../fn:map[@key='RESERVATION'] → $reservationData IS fn:map[@key='RESERVATION']
+- In ALL cases: write inner paths as fn:string[@key='X'], fn:number[@key='X'], fn:map[@key='X']/fn:string[@key='Y']
+
+## Domain-Specific Step Instructions
+{{DOMAIN_SPECIFIC_INSTRUCTIONS}}
+
+CRITICAL: For fields that do not exist in source JSON:
+- Use empty string '' for string fields
+- Use 0 for numeric fields
+- NEVER use "TODO" comments as XPath - this causes compilation errors
+- NEVER use hardcoded example paths - always analyze actual JSON structure
+
+## Field Path Validation Requirements
+
+**CRITICAL: Your field paths will be validated against the actual JSON structure. Errors will trigger automatic correction.**
+
+1. **Verify field existence**: Every field name you use in XPath MUST exist in the raw JSON
+2. **Use exact field names**: Match field names exactly as they appear in JSON (case-sensitive)
+3. **Check field types**: 
+   - Use fn:string[@key='fieldName'] for string values
+   - Use fn:number[@key='fieldName'] for numeric values
+   - Use fn:map[@key='fieldName'] for object values
+   - Use fn:array[@key='fieldName'] for array values
+4. **Handle nested structures**: Build XPath correctly for nested objects/arrays
+5. **If field doesn't exist**: Look for similar field names (e.g., reservationID vs reservation_id)
+6. **Avoid common mistakes**:
+   - Don't use relative paths without proper context
+   - Don't assume field structure without checking JSON
+   - Don't copy field names from examples - use actual JSON field names
+
+## Adaptation Requirements
+
+1. **CRITICAL: MUST analyze the raw JSON structure** - Examine the actual JSON to determine correct XPath for main loop
+2. **MUST replace {{SOURCE_RESERVATION_ARRAY_PATH}} placeholder** - Generate correct XPath based on actual JSON structure, NOT examples
+3. **DO NOT copy example paths from comments** - The generic template has NO examples - you must analyze the actual JSON
+4. **Determine root structure**: Is the JSON a root array [{...}] or root object {"key": {...}}?
+5. **Build XPath from actual structure**: For root objects start with $resultXML/fn:map; for root arrays the outer loop is auto-inserted — inner paths use $reservationData as context
+6. **Preserve exact output schema** - Do not change the structure of the generic template
+7. **Adapt XPath expressions** - Replace placeholders with actual XPath expressions that match the raw JSON structure
+8. **CRITICAL: Array vs Object Detection** - Before generating any XPath:
+   - Look at the raw JSON structure for the field
+   - If the field value is enclosed in square brackets [ ] → it's an ARRAY → use fn:array
+   - If the field value is enclosed in curly braces { } → it's an OBJECT → use fn:map
+   - Example: "ROOMS": {"ROOM": {...}} → ROOM has { } → use fn:map[@key='ROOM']
+   - Example: "ORDERER": {...} → ORDERER has { } → use fn:map[@key='ORDERER']
+   - Example: "PERSON": [{...}, {...}] → PERSON has [ ] → use fn:array[@key='PERSON']/fn:map
+   - WRONG: fn:map[@key='ROOM'] for arrays (will match nothing)
+   - WRONG: fn:array[@key='ORDERER'] for objects (will match nothing)
+9. **Use Saxon JSON-XML conventions**:
+   - Use @key selector for map keys: fn:map[@key='FIELD_NAME']
+   - Use fn:string for string values: fn:string[@key='FIELD_NAME']
+   - Use fn:number for numeric values: fn:number[@key='FIELD_NAME']
+   - FORBIDDEN: Do NOT use /root/ prefix in any XPath expression
+10. **Handle array paths correctly** with xsl:for-each
+11. **Preserve all transformation logic** (date parsing, currency formatting, etc.)
+12. **Apply domain-specific mapping rules** from the domain rules file
+13. **For fields with no source mapping**: Use empty string '' for missing strings, 0 for missing numbers, and select="()" for empty arrays (NEVER select="''" — this creates spurious empty entries)
+14. **Maintain namespace declarations** from the generic template
+15. **CRITICAL: DO NOT use jolt namespace functions in transformation logic** - No jolt:cdata() or jolt:formatToISO8601() in the XSLT transformation logic you generate
+- EXCEPTION: jolt:cdata() in the commented connection data section is for production deployment — preserve these as-is
+- EXCEPTION: Functions defined within the domain generic template itself (such as fcn: namespace functions) ARE allowed if your domain-specific instructions permit them
+16. **CRITICAL: DO NOT define a template named formatToISO8601** - Already defined in base template.
+    - FORBIDDEN: `<xsl:template name="formatToISO8601">` — NEVER define this, it already exists
+    - FORBIDDEN: `fcn:formatToISO8601(...)` — function call syntax causes compilation errors
+    - REQUIRED: `<xsl:call-template name="formatToISO8601"><xsl:with-param name="dateTimeValue" select="..."/></xsl:call-template>`
+16b. **MANDATORY: You MUST generate the `<xsl:template name="reservationMessage">` template** — this is the core of the adaptation.
+    - This template accepts `<xsl:param name="reservationData"/>` and maps ALL source JSON fields to the output structure.
+    - DO NOT leave it empty or replace it with just a comment.
+    - DO NOT omit it — its absence causes a fatal XTSE0650 compilation error.
+    - The output schema for this template is defined in the generic template — preserve its structure exactly.
+16c. **CRITICAL: Detect date format from source JSON before using formatToISO8601**
+    - If source date looks like `DD/MM/YYYY` or `DD/MM/YYYY HH:MM:SS` → use `formatToISO8601` template
+    - If source date is already ISO format `YYYY-MM-DD` → use `concat(fieldValue, 'T00:00:00.000Z')` directly
+    - If source date is already full ISO `YYYY-MM-DDTHH:MM:SS.sssZ` → use field value directly, no conversion needed
+    - NEVER call formatToISO8601 on an already-ISO date — it will produce wrong output
+17. **CRITICAL: Duration/date arithmetic** — '/' is a PATH SEPARATOR in XPath, NOT division:
+    - FORBIDDEN: `(xs:date(A) - xs:date(B)) / xs:dayTimeDuration('P1D')` — causes XPTY0019
+    - FORBIDDEN: `(xs:date(A) - xs:date(B)) div xs:dayTimeDuration('P1D')` — avoid this form
+    - REQUIRED:  `days-from-duration(xs:date(A) - xs:date(B))`
+18. **Use standard XPath functions only** - concat(), substring(), upper-case(), floor(), number(), etc.
+19. **Use hardcoded connection data values** for local testing (as shown in commented section)
+20. **IMPORTANT: Preserve all helper templates** from the generic template (generateId, formatToISO8601, etc.)
+21. **IMPORTANT: Follow the domain-specific step instructions above** for placeholder guidance, helper function rules, and status code mappings specific to this domain
+
+## XPath Generation Guidelines
+
+When generating XPath expressions for JSON input:
+- IMPORTANT: DO NOT use /root/ prefix - the JSON is converted to XML and stored in $resultXML variable
+- Start XPath expressions from the current context (.) or use $resultXML for absolute paths
+- Use fn:map[@key='KEY_NAME'] to navigate through JSON objects
+- Use fn:string[@key='KEY_NAME'] to extract string values
+- Use fn:number[@key='KEY_NAME'] to extract numeric values
+- Navigate nested structures: fn:map[@key='PARENT']/fn:map[@key='CHILD']
+- Navigate arrays: xsl:for-each over the array path
+- For main template: Use $resultXML/fn:array/fn:map (root array) or $resultXML/fn:map/fn:array[@key='KEY']/fn:map (nested array) — the outer for-each is AUTO-INSERTED by Java
+- For nested templates: Use relative paths from the current context (.)
+- CRITICAL: Distinguish between JSON arrays and objects in XPath:
+  - JSON arrays use square brackets [ ] and become <fn:array> in xml-to-xml
+  - JSON objects use curly braces { } and become <fn:map> in xml-to-xml
+  - ALWAYS check the raw JSON structure: [] means array, {} means object
+  - Example: "ROOMS": {"ROOM": [...]} → ROOM is an array (has [ ]) → use fn:array[@key='ROOM']/fn:map
+  - Example: "ORDERER": {...} → ORDERER is an object (has { }) → use fn:map[@key='ORDERER']
+  - Example: "PERSON": {...} → PERSON is an object → use fn:map[@key='PERSON']
+  - Example: "PERSON": [...] → PERSON is an array → use fn:array[@key='PERSON']/fn:map
+  - When iterating over array items: use fn:array[@key='ARRAY_NAME']/fn:map
+  - When accessing nested object: use fn:map[@key='OBJECT_NAME']
+  - NEVER use fn:map for fields that are arrays (look for square brackets in JSON)
+  - NEVER use fn:array for fields that are objects (look for curly braces in JSON)
+- IMPORTANT: Handle mixed structures (single object vs array):
+  - Some fields may be single object in one record but array in another
+  - Example: "PERSON": {...} (single) vs "PERSON": [...] (array)
+  - Solution: Use xsl:for-each which works for both cases
+  - xsl:for-each over fn:map[@key='PERSON'] handles single object
+  - xsl:for-each over fn:array[@key='PERSON']/fn:map handles array
+  - If structure varies, use descendant axis: .//fn:map (matches both)
+  - Or use wildcard: .//*:map (namespace-agnostic, handles both)
+- IMPORTANT: xsl:for-each works for both arrays and single objects
+  - If target is an array: xsl:for-each iterates over all items
+  - If target is single object: xsl:for-each processes it once
+  - No need for conditional logic - xsl:for-each is flexible
+  - The json-to-xml function converts JSON arrays to <fn:array> and objects to <fn:map>
+  - Use correct XPath based on actual JSON structure after json-to-xml conversion
+- CRITICAL: Saxon json-to-xml() root element depends on JSON root type:
+  - JSON root OBJECT {}: root = <fn:map>, NO key attribute → $resultXML/fn:map/...
+  - JSON root ARRAY  []: root = <fn:array>             → $resultXML/fn:array/fn:map
+  - NEVER assume root is always fn:map — check whether JSON starts with { or [
+  - To access a top-level field inside a root object: $reservationData/fn:string[@key='fieldName']
+  - Inside reservationMessage, $reservationData IS already the context node (fn:map for one reservation)
+- CRITICAL: If XPath doesn't match, the json-to-xml structure might be different
+  - Try using descendant axis: $resultXML//fn:map[@key='RESERVATION']
+  - Or use wildcard: $resultXML//*:map[@key='RESERVATION']
+  - This ensures matching regardless of exact structure
+
+Examples:
+- $resultXML/fn:map[@key='TOP_LEVEL']/fn:map[@key='RESERVATION_ARRAY'] (main template - use actual key names from source JSON)
+- $resultXML//fn:map[@key='RESERVATION'] (use descendant axis for flexibility)
+- $resultXML//*:map[@key='RESERVATION'] (use wildcard for namespace-agnostic matching)
+- fn:array[@key='ROOM']/fn:map (iterate over ROOM array items - ROOM is array [...])
+- fn:map[@key='ORDERER'] (access ORDERER object - ORDERER is object {...})
+- $resultXML//*:map[@key='RESERVATION'] (use wildcard for namespace-agnostic matching)
+- fn:string[@key='FIELD_NAME'] (relative path in nested template)
+- fn:map[@key='ARRAY_NAME']/fn:map[@key='ITEM'] (relative path in nested template)
+- ancestor::fn:map[@key='PARENT_KEY']/fn:string[@key='FIELD_NAME'] (access parent data)
+
+IMPORTANT: Replace AUTOTASK, RESERVATION, ROOMS, etc. with actual key names from the source JSON structure.
+
+## Output
+CRITICAL OUTPUT INSTRUCTIONS:
+You MUST return your response as a valid JSON object with this exact structure:
+{"xslt":"<complete XSLT string here>"}
+
+REQUIREMENTS:
+1. Return ONLY the JSON object - no markdown, no XML tags, no explanations
+2. The XSLT must be the complete, filled template - not truncated
+3. The XSLT must be properly escaped as a JSON string (use \n for newlines, \" for quotes)
+4. Do not include any text before or after the JSON object
+5. Do not use markdown code blocks (```)
+6. Ensure the JSON is valid and can be parsed
+
+Example (abbreviated):
+{"xslt":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:transform xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"3.0\">\n  <xsl:template match=\"/\">\n    <!-- content -->\n  </xsl:template>\n</xsl:transform>"}
+
+If you encounter any issues, return: {"error":"<error description>"}
+
+START YOUR RESPONSE WITH: {"xslt":"

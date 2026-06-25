@@ -1,0 +1,68 @@
+server:
+  port: 8085
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: always
+  tomcat:
+    connection-timeout: 310000
+
+spring:
+  application:
+    name: pms-self-service-ui
+  mvc:
+    async:
+      request-timeout: 300000
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 10MB
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# Google Gemini AI configuration
+google:
+  ai:
+    api-key: AQ.Ab8RN6Kl50E83QlkZU7j2X1qHMEMNlrIEg2Khsthrao6yTP6Sw #AIzaSyA9NgIv1hl6IXIK-_aD4PYpK1xLFX8AIHs #AIzaSyA_otETHEZSoWEqqtc6Yna1xhRbFHgPM9E #AQ.Ab8RN6Kl50E83QlkZU7j2X1qHMEMNlrIEg2Khsthrao6yTP6Sw
+    model: ${GOOGLE_AI_MODEL:gemini-2.5-flash}
+    api-version: ${GOOGLE_AI_API_VERSION:v1}
+    base-url: ${GOOGLE_AI_BASE_URL:https://generativelanguage.googleapis.com}
+    timeout-seconds: ${GOOGLE_AI_TIMEOUT:300}
+    max-retries: ${GOOGLE_AI_MAX_RETRIES:2}
+    max-output-tokens: ${GOOGLE_AI_MAX_OUTPUT_TOKENS:8192}
+    xslt-max-output-tokens: ${GOOGLE_AI_XSLT_MAX_OUTPUT_TOKENS:65536}
+
+# Jira integration configuration
+jira:
+  base-url: ${JIRA_BASE_URL:}
+  username: ${JIRA_USERNAME:}
+  api-token: ${JIRA_API_TOKEN:}
+  project-key: ${JIRA_PROJECT_KEY:INT}
+  issue-type: ${JIRA_ISSUE_TYPE:Task}
+  enabled: ${JIRA_ENABLED:false}
+
+# File upload constraints
+onboarding:
+  file-upload:
+    max-size-mb: ${FILE_MAX_SIZE_MB:5}
+    allowed-content-types:
+      - application/json
+      - text/csv
+      - text/plain
+    allowed-extensions:
+      - json
+      - csv
+      - txt
+

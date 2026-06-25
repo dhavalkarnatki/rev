@@ -1,0 +1,824 @@
+# Field Mappings for Room Reservation Generic XSLT Template
+# This file defines the expected output schema and semantic keywords for AI to map source fields
+
+output_schema:
+  root: roomReservationUpdatedEvent.roomReservation
+  message_type: V1_ROOM_RESERVATION_EVENT
+  output_method: text  # JSON output
+
+fields:
+  # Reservation ID
+  - path: id.accountId
+    type: string
+    required: true
+    source: connection_data
+    description: Account ID from connection configuration
+    
+  - path: id.sourceSystemRoomReservationId
+    type: string
+    required: true
+    semantic_keywords:
+      - reservation_id
+      - reservationId
+      - resno
+      - booking_id
+      - bookingId
+      - confirmation_number
+      - reservation_number
+    description: Unique reservation ID from source system
+    
+  - path: id.sourceSystemId
+    type: number
+    required: true
+    source: connection_data
+    description: Source system ID from connection configuration
+
+  # Source System Information
+  - path: sourceSystemType
+    type: string
+    required: true
+    source: hardcoded
+    value: ROOM_RESERVATION_SOURCE_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM
+    
+  - path: sourceSystemVendor
+    type: string
+    required: true
+    source: connection_data
+    description: Source system vendor from connection configuration
+    
+  - path: sourceSystemProduct
+    type: string
+    required: true
+    source: connection_data
+    description: Source system product from connection configuration
+    
+  - path: sourceSystemLastModifiedAt
+    type: datetime
+    required: true
+    semantic_keywords:
+      - last_modified
+      - lastModified
+      - modified_at
+      - modifiedAt
+      - salesdate
+      - updated_at
+      - updatedAt
+      - timestamp
+    date_format: ISO8601
+    description: Last modification timestamp in ISO8601 format
+
+  # Status Information
+  - path: statusCode
+    type: string
+    required: true
+    semantic_keywords:
+      - status
+      - statusCode
+      - restype
+      - reservation_status
+      - reservationStatus
+    enum_values:
+      - ROOM_RESERVATION_STATUS_CODE_RESERVED
+      - ROOM_RESERVATION_STATUS_CODE_IN_HOUSE
+      - ROOM_RESERVATION_STATUS_CODE_CHECKED_OUT
+      - ROOM_RESERVATION_STATUS_CODE_CANCELED
+    description: Reservation status code
+    
+  - path: confirmationCode
+    type: string
+    required: true
+    semantic_keywords:
+      - confirmation_code
+      - confirmationCode
+      - booking_number
+      - bookingNumber
+      - resno
+      - reservation_number
+    description: Confirmation code for the reservation
+    
+  - path: bookedAt
+    type: datetime
+    required: true
+    semantic_keywords:
+      - booked_at
+      - bookedAt
+      - booking_date
+      - bookingDate
+      - salesdate
+      - created_at
+      - createdAt
+    date_format: ISO8601
+    description: Booking timestamp in ISO8601 format
+    
+  - path: reservationSource
+    type: string
+    required: true
+    semantic_keywords:
+      - channel
+      - source
+      - reservation_source
+      - reservationSource
+      - market_segment
+      - origin
+    description: Reservation source or channel
+    
+  - path: guaranteeCode
+    type: string
+    required: true
+    semantic_keywords:
+      - guarantee_code
+      - guaranteeCode
+      - discountgroup
+      - discount_group
+      - guarantee_type
+    description: Guarantee code for the reservation
+
+  # RequestedBy Profile
+  - path: requestedBy.id.accountId
+    type: string
+    required: true
+    source: connection_data
+    
+  - path: requestedBy.id.sourceSystemProfileId
+    type: string
+    required: true
+    semantic_keywords:
+      - orderer_objid
+      - orderer_id
+      - profile_id
+      - profileId
+      - customer_id
+      - customerId
+    description: Profile ID of the person who made the reservation
+    
+  - path: requestedBy.id.sourceSystemId
+    type: number
+    required: true
+    source: connection_data
+    
+  - path: requestedBy.firstName
+    type: string
+    required: false
+    semantic_keywords:
+      - first_name
+      - firstName
+      - name1
+      - given_name
+      - givenName
+    description: First name of the requester
+    
+  - path: requestedBy.lastName
+    type: string
+    required: false
+    semantic_keywords:
+      - last_name
+      - lastName
+      - name2
+      - family_name
+      - familyName
+      - surname
+    description: Last name of the requester
+    
+  - path: requestedBy.phoneNumbers[].phoneNumber.phoneNumber
+    type: string
+    required: false
+    semantic_keywords:
+      - phone
+      - phone1
+      - phone_number
+      - phoneNumber
+      - telephone
+      - contact_phone
+    description: Primary phone number of the requester
+    
+  - path: requestedBy.phoneNumbers[].isPrimary
+    type: boolean
+    required: true
+    source: hardcoded
+    value: true
+    description: Mark primary phone as isPrimary=true
+    
+  - path: requestedBy.phoneNumbers[].phoneNumberLocationTypeStrict
+    type: string
+    required: true
+    source: hardcoded
+    value: PROFILE_PHONE_NUMBER_LOCATION_TYPE_HOME
+    description: Primary phone location type
+    
+  # Secondary Phone (Mobile)
+  - path: requestedBy.phoneNumbers[1].phoneNumber.phoneNumber
+    type: string
+    required: false
+    semantic_keywords:
+      - mobile1
+      - mobile
+      - mobile_phone
+      - mobilePhone
+      - cell
+      - cell_phone
+    description: Secondary mobile phone number of the requester
+    
+  - path: requestedBy.phoneNumbers[1].isPrimary
+    type: boolean
+    required: true
+    source: hardcoded
+    value: false
+    description: Mark secondary phone as isPrimary=false
+    
+  - path: requestedBy.phoneNumbers[1].phoneNumberLocationTypeStrict
+    type: string
+    required: true
+    source: hardcoded
+    value: PROFILE_PHONE_NUMBER_LOCATION_TYPE_MOBILE
+    description: Secondary phone location type
+    
+  - path: requestedBy.emailAddresses[].emailAddress.emailAddress
+    type: string
+    required: false
+    semantic_keywords:
+      - email
+      - email1
+      - email_address
+      - emailAddress
+      - contact_email
+    description: Email address of the requester
+    
+  - path: requestedBy.postalAddresses[].postalAddress.locality
+    type: string
+    required: false
+    semantic_keywords:
+      - city
+      - locality
+      - town
+      - city_name
+    description: City of the requester's address
+    
+  - path: requestedBy.postalAddresses[].postalAddress.postalCode
+    type: string
+    required: false
+    semantic_keywords:
+      - postal_code
+      - postalCode
+      - postcode
+      - zip
+      - zip_code
+    description: Postal code of the requester's address
+    
+  - path: requestedBy.postalAddresses[].postalAddress.country
+    type: string
+    required: false
+    semantic_keywords:
+      - country
+      - country_code
+      - countryCode
+    description: Country of the requester's address
+
+  # Social Media Accounts
+  - path: requestedBy.socialMediaAccounts[].platform
+    type: string
+    required: false
+    semantic_keywords:
+      - platform
+      - social_platform
+      - social_media_platform
+    description: Social media platform name
+    
+  - path: requestedBy.socialMediaAccounts[].handle
+    type: string
+    required: false
+    semantic_keywords:
+      - handle
+      - username
+      - social_handle
+      - screen_name
+    description: Social media handle/username
+    
+  - path: requestedBy.socialMediaAccounts[].url
+    type: string
+    required: false
+    semantic_keywords:
+      - url
+      - profile_url
+      - social_url
+      - link
+    description: Social media profile URL
+
+  # Anniversaries
+  - path: requestedBy.anniversaries[].type
+    type: string
+    required: false
+    semantic_keywords:
+      - type
+      - anniversary_type
+      - occasion
+      - event_type
+    description: Anniversary type (e.g., WEDDING, BIRTHDAY)
+    
+  - path: requestedBy.anniversaries[].eventDate
+    type: datetime
+    required: false
+    semantic_keywords:
+      - date
+      - event_date
+      - anniversary_date
+    date_format: ISO8601
+    description: Anniversary event date
+    
+  - path: requestedBy.anniversaries[].description
+    type: string
+    required: false
+    semantic_keywords:
+      - description
+      - notes
+      - details
+    description: Anniversary description
+
+  # User Defined Fields
+  - path: requestedBy.userDefinedFields[].name
+    type: string
+    required: false
+    semantic_keywords:
+      - name
+      - field_name
+      - udf_name
+      - custom_field_name
+    description: User defined field name
+    
+  - path: requestedBy.userDefinedFields[].valueString
+    type: string
+    required: false
+    semantic_keywords:
+      - value
+      - string_value
+      - field_value
+    description: User defined field string value (when type=STRING)
+    
+  - path: requestedBy.userDefinedFields[].valueBool
+    type: boolean
+    required: false
+    semantic_keywords:
+      - value
+      - boolean_value
+      - bool_value
+    description: User defined field boolean value (when type=BOOL)
+    
+  - path: requestedBy.userDefinedFields[].valueDate
+    type: datetime
+    required: false
+    semantic_keywords:
+      - value
+      - date_value
+      - datetime_value
+    date_format: ISO8601
+    description: User defined field date value (when type=DATE)
+    
+  - path: requestedBy.userDefinedFields[].valueTimestamp
+    type: datetime
+    required: false
+    semantic_keywords:
+      - value
+      - timestamp_value
+      - datetime_value
+    date_format: ISO8601
+    description: User defined field timestamp value (when type=TIMESTAMP)
+
+  # External IDs
+  - path: externalIds[].externalId
+    type: string
+    required: false
+    semantic_keywords:
+      - gdsresnumber
+      - gds_reservation_number
+      - externalreference
+      - external_reference
+      - externalid
+      - external_id
+    description: External ID for the reservation
+    
+  - path: externalIds[].externalIdType
+    type: string
+    required: true
+    source: hardcoded
+    value: EXTERNAL_ID_TYPE_OTHER
+    
+  - path: externalIds[].externalSystemType
+    type: string
+    required: true
+    enum_values:
+      - EXTERNAL_SYSTEM_TYPE_GLOBAL_DISTRIBUTION_SYSTEM
+      - EXTERNAL_SYSTEM_TYPE_CENTRAL_RESERVATION_SYSTEM
+      - EXTERNAL_SYSTEM_TYPE_PROPERTY_MANAGEMENT_SYSTEM
+    description: Type of external system
+    
+  - path: externalIds[].externalSystemProduct
+    type: string
+    required: false
+    semantic_keywords:
+      - channel
+      - externaltype
+      - external_type
+      - system_product
+    description: External system product name
+
+  # Room Stays
+  - path: roomStays[].id.roomReservationId.accountId
+    type: string
+    required: true
+    source: connection_data
+    
+  - path: roomStays[].id.roomReservationId.sourceSystemRoomReservationId
+    type: string
+    required: true
+    semantic_keywords:
+      - reservation_id
+      - reservationId
+      - resno
+    description: Reservation ID for room stay
+    
+  - path: roomStays[].id.roomReservationId.sourceSystemId
+    type: number
+    required: true
+    source: connection_data
+    
+  - path: roomStays[].id.sourceSystemRoomStayId
+    type: string
+    required: true
+    semantic_keywords:
+      - roominglist_objid
+      - roominglist_id
+      - room_stay_id
+      - roomStayId
+    description: Unique room stay ID
+    
+  - path: roomStays[].statusCode
+    type: string
+    required: true
+    source: hardcoded
+    value: ROOM_RESERVATION_STATUS_CODE_RESERVED
+    
+  - path: roomStays[].checkInDate.year
+    type: number
+    required: true
+    semantic_keywords:
+      - checkindate
+      - check_in_date
+      - checkIn
+      - arrival_date
+      - arrivalDate
+    description: Check-in year (extracted from date string)
+    
+  - path: roomStays[].checkInDate.month
+    type: number
+    required: true
+    semantic_keywords:
+      - checkindate
+      - check_in_date
+      - checkIn
+    description: Check-in month (extracted from date string)
+    
+  - path: roomStays[].checkInDate.day
+    type: number
+    required: true
+    semantic_keywords:
+      - checkindate
+      - check_in_date
+      - checkIn
+    description: Check-in day (extracted from date string)
+    
+  - path: roomStays[].checkOutDate.year
+    type: number
+    required: true
+    semantic_keywords:
+      - dateto
+      - check_out_date
+      - checkOut
+      - departure_date
+      - departureDate
+    description: Check-out year (extracted from date string)
+    
+  - path: roomStays[].checkOutDate.month
+    type: number
+    required: true
+    semantic_keywords:
+      - dateto
+      - check_out_date
+      - checkOut
+    description: Check-out month (extracted from date string)
+    
+  - path: roomStays[].checkOutDate.day
+    type: number
+    required: true
+    semantic_keywords:
+      - dateto
+      - check_out_date
+      - checkOut
+    description: Check-out day (extracted from date string)
+    
+  - path: roomStays[].numberOfAdults
+    type: number
+    required: true
+    semantic_keywords:
+      - noofadults
+      - number_of_adults
+      - numberOfAdults
+      - adults
+      - adult_count
+    description: Number of adults
+    
+  - path: roomStays[].numberOfChildren
+    type: number
+    required: true
+    semantic_keywords:
+      - noofchildren
+      - number_of_children
+      - numberOfChildren
+      - children
+      - child_count
+    description: Number of children
+    
+  - path: roomStays[].numberOfInfants
+    type: number
+    required: true
+    source: hardcoded
+    value: 0
+    
+  - path: roomStays[].numberOfTeenagers
+    type: number
+    required: true
+    semantic_keywords:
+      - noofteenagers
+      - number_of_teenagers
+      - numberOfTeenagers
+      - teenagers
+      - teen_count
+    description: Number of teenagers
+    
+  - path: roomStays[].roomType
+    type: string
+    required: true
+    semantic_keywords:
+      - category
+      - room_type
+      - roomType
+      - room_code
+      - roomCode
+      - room_category
+    description: Room type code
+    
+  - path: roomStays[].roomTypeChargeCode
+    type: string
+    required: true
+    semantic_keywords:
+      - category
+      - room_type
+      - roomType
+    description: Room type charge code
+    
+  - path: roomStays[].revenueFromRateBeforeTaxes.units
+    type: string
+    required: true
+    semantic_keywords:
+      - forecastrategross
+      - forecast_rate_gross
+      - rate_amount
+      - rateAmount
+      - price
+      - room_rate
+      - base_rate
+    description: Revenue units before taxes (floor of amount)
+    
+  - path: roomStays[].revenueFromRateBeforeTaxes.currency
+    type: string
+    required: true
+    semantic_keywords:
+      - currency
+      - currency_code
+      - currencyCode
+    description: Currency code (prefixed with EXCHANGE_RATE_CURRENCY_CODE_)
+    
+  - path: roomStays[].revenueFromRateAfterTaxes.units
+    type: string
+    required: true
+    semantic_keywords:
+      - forecastrategross
+      - forecast_rate_gross
+      - rate_amount
+      - rateAmount
+    description: Revenue units after taxes (floor of amount)
+    
+  - path: roomStays[].revenueFromRateAfterTaxes.currency
+    type: string
+    required: true
+    semantic_keywords:
+      - currency
+      - currency_code
+    description: Currency code (prefixed with EXCHANGE_RATE_CURRENCY_CODE_)
+
+  # Guests
+  - path: roomStays[].guests[].id.accountId
+    type: string
+    required: true
+    source: connection_data
+    
+  - path: roomStays[].guests[].id.sourceSystemProfileId
+    type: string
+    required: true
+    semantic_keywords:
+      - person_objid
+      - person_id
+      - guest_id
+      - guestId
+      - profile_id
+    description: Guest profile ID
+    
+  - path: roomStays[].guests[].id.sourceSystemId
+    type: number
+    required: true
+    source: connection_data
+    
+  - path: roomStays[].guests[].firstName
+    type: string
+    required: false
+    semantic_keywords:
+      - name1
+      - first_name
+      - firstName
+      - given_name
+    description: Guest first name
+    
+  - path: roomStays[].guests[].lastName
+    type: string
+    required: false
+    semantic_keywords:
+      - name2
+      - last_name
+      - lastName
+      - family_name
+      - surname
+    description: Guest last name
+    
+  - path: roomStays[].guests[].gender
+    type: string
+    required: true
+    semantic_keywords:
+      - sex
+      - gender
+    enum_values:
+      - PROFILE_GENDER_MALE
+      - PROFILE_GENDER_FEMALE
+      - PROFILE_GENDER_UNSPECIFIED
+    description: Guest gender (M/F maps to MALE/FEMALE)
+    
+  - path: roomStays[].guests[].nationality
+    type: string
+    required: false
+    semantic_keywords:
+      - country
+      - nationality
+      - citizenship
+    description: Guest nationality
+
+  # Rate Plans
+  - path: roomStays[].ratePlans[].rateCode
+    type: string
+    required: false
+    semantic_keywords:
+      - ratecategory
+      - rate_category
+      - rate_code
+      - rateCode
+      - rate_plan
+      - ratePlan
+    description: Rate plan code
+    
+  - path: roomStays[].ratePlans[].startAt
+    type: datetime
+    required: false
+    semantic_keywords:
+      - datefrom
+      - start_date
+      - startDate
+      - rate_start_date
+    date_format: ISO8601
+    description: Rate plan start date
+    
+  - path: roomStays[].ratePlans[].durationValue
+    type: number
+    required: true
+    semantic_keywords:
+      - noofnights
+      - number_of_nights
+      - numberOfNights
+      - nights
+      - duration
+    description: Duration in nights
+    
+  - path: roomStays[].ratePlans[].durationUnit
+    type: string
+    required: true
+    source: hardcoded
+    value: ROOM_STAY_DURATION_UNIT_DAY
+    
+  - path: roomStays[].ratePlans[].rates[].amount.units
+    type: string
+    required: true
+    semantic_keywords:
+      - forecastrategross
+      - rate_amount
+      - rateAmount
+    description: Rate amount units
+    
+  - path: roomStays[].ratePlans[].rates[].amount.currency
+    type: string
+    required: true
+    semantic_keywords:
+      - currency
+      - currency_code
+    description: Currency code (prefixed with EXCHANGE_RATE_CURRENCY_CODE_)
+
+# Array Paths (for AI to locate arrays in source JSON)
+array_paths:
+  reservations:
+    semantic_keywords:
+      - reservations
+      - reservation
+      - RESERVATION
+      - booking
+      - BOOKING
+    description: Main array containing reservation records
+  
+  room_stays:
+    semantic_keywords:
+      - rooms
+      - ROOMS
+      - room
+      - ROOM
+      - room_stays
+      - roomStays
+      - stays
+      - STAYS
+    description: Array containing room stay records. In JSON, this is typically an array [ ] which becomes fn:array in XPath.
+  
+  guests:
+    semantic_keywords:
+      - person
+      - PERSON
+      - guest
+      - GUEST
+      - guests
+      - GUESTS
+    description: Array containing guest records
+  
+  external_ids:
+    semantic_keywords:
+      - externalids
+      - EXTERNALIDS
+      - external_id
+      - externalId
+    description: Array containing external ID records
+  
+  social_media_accounts:
+    semantic_keywords:
+      - socialmedia
+      - SOCIALMEDIA
+      - social_media_accounts
+      - socialMediaAccounts
+      - social_accounts
+    description: Array containing social media account records
+  
+  anniversaries:
+    semantic_keywords:
+      - anniversaries
+      - ANNIVERSARIES
+      - anniversary
+      - ANNIVERSARY
+      - special_dates
+    description: Array containing anniversary records
+  
+  user_defined_fields:
+    semantic_keywords:
+      - userdefinedfields
+      - USERDEFINEDFIELDS
+      - user_defined_fields
+      - userDefinedFields
+      - udf
+      - UDF
+      - custom_fields
+    description: Array containing user defined field records
+
+# Date Format Patterns
+date_formats:
+  - pattern: YYYY-MM-DD
+    description: ISO date format
+  - pattern: DD/MM/YYYY
+    description: European date format
+  - pattern: YYYY-MM-DDTHH:mm:ss.sssZ
+    description: ISO datetime format
+  - pattern: DD/MM/YYYY HH:mm:ss
+    description: European datetime format
+
+# Currency Handling
+currency_handling:
+  prefix: EXCHANGE_RATE_CURRENCY_CODE_
+  uppercase: true
+  default: USD

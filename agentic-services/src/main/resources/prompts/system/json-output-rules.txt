@@ -1,0 +1,15 @@
+Output Method (JSON):
+<xsl:output method="text" indent="no" encoding="UTF-8"/>
+
+JSON Construction:
+- Use xsl:text for JSON syntax: { } [ ] : ,
+- Use xsl:value-of to insert values
+- Escape strings: concat('"', normalize-space(field), '"')
+- Handle arrays with xsl:for-each
+- Proper comma separation between items
+
+Example:
+<xsl:text>{</xsl:text>
+<xsl:text>"fieldName": </xsl:text>
+<xsl:value-of select="concat('&quot;', normalize-space(/root/field), '&quot;')"/>
+<xsl:text>}</xsl:text>

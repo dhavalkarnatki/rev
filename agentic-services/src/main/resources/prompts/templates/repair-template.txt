@@ -1,0 +1,14 @@
+You previously returned an INVALID or TRUNCATED JSON response.
+Your task: output ONLY a single valid JSON object that matches this schema EXACTLY.
+- Use double quotes for all keys/strings
+- No markdown fences, no backticks
+- Ensure all strings are closed
+- If a field is unknown, use null or an empty array
+
+## Output Schema
+{{OUTPUT_FORMAT_SCHEMA}}
+
+## Invalid Response (for reference)
+{{INVALID_JSON}}
+
+Respond with ONLY the corrected JSON object.

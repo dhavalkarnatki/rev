@@ -1,0 +1,103 @@
+GOLF RESERVATION STEP-BY-STEP ADAPTATION GUIDE
+===============================================
+
+Step 1: Look at the Raw JSON Source Structure and identify:
+- Root shape: does JSON start with [ (array) or { (object)?
+- Top-level fields vs nested fields
+- The profile array key name (usually "profile")
+
+Step 2: Based on what you see, generate INNER XPath (relative to $reservationData):
+- If field is a string value: fn:string[@key='fieldName']
+- If field is a number value: fn:number[@key='fieldName']
+- If field is an object {...}: fn:map[@key='fieldName']
+- If field is an array [...]: fn:array[@key='fieldName']/fn:map
+- DO NOT start inner paths with $resultXML — use $reservationData as the context
+
+CRITICAL: JSON keys are case-sensitive. The HART Golf JSON has "Course_name" with a
+capital C. Use the exact case from the raw JSON. Check every field name carefully.
+
+Step 3: For profile (player) fields, use the full path from $reservationData:
+- Profile array: $reservationData/fn:array[@key='profile']/fn:map
+- Inside profile: use //fn:string[@key='fieldName'] to navigate nested arrays
+- Example for email: $reservationData/fn:array[@key='profile']/fn:map//fn:array[@key='emailAddresses']/fn:map/fn:string[@key='emailAddress']
+
+Step 4: Datetime handling — read the source JSON value format carefully:
+
+CASE A — Full ISO datetime (e.g. "2025-08-11T09:41:16"):
+  Use directly: fcn:get8601DateTimeZone($reservationData/fn:string[@key='fieldName'])
+  Examples: booking_date, last_updated_at
+
+CASE B — Time-only (e.g. "08:00" — HH:MM format, NO date part):
+  NEVER pass time-only to fcn:get8601DateTimeZone alone — it requires full dateTime.
+  REQUIRED: Combine date from booking_date with the time field:
+    fcn:get8601DateTimeZone(concat(substring($reservationData/fn:string[@key='booking_date'], 1, 10), 'T', $reservationData/fn:string[@key='reservation_date_time'], ':00'))
+  This produces "2025-08-11T08:00:00" — a valid ISO 8601 dateTime.
+  Examples: reservation_date_time
+
+CASE C — Date-only (YYYY-MM-DD): use directly without fcn:get8601DateTimeZone
+CASE D — Text format (e.g. "May 23 1952"): parse with the month-name xsl:choose block
+
+Step 5: Placeholder → Source field mapping for HART Golf JSON:
+
+- {{SOURCE_GOLF_RESERVATION_ID_PATH}} → fn:number[@key='reservation_id']
+- {{SOURCE_EXTERNAL_ID_PATH}}         → fn:string[@key='external_id']
+- {{SOURCE_STATUS_PATH}}              → fn:string[@key='status']
+- {{SOURCE_CREATED_AT_PATH}}          → fn:string[@key='booking_date']
+- {{SOURCE_CREATED_BY_PATH}}          → fn:string[@key='booked_by']
+- {{SOURCE_LAST_MODIFIED_AT_PATH}}    → fn:string[@key='last_updated_at']
+- {{SOURCE_BOOKED_AT_PATH}}           → fn:string[@key='booking_date']
+- {{SOURCE_BOOKED_BY_PATH}}           → fn:string[@key='booked_by']
+- {{SOURCE_MARKET_PATH}}              → fn:string[@key='marketing']
+- {{SOURCE_TEE_TIME_PATH}}            → fn:string[@key='reservation_date_time']  ← HH:MM time-only!
+- {{SOURCE_NUM_PLAYERS_PATH}}         → fn:string[@key='number_of_players']
+- {{SOURCE_COURSE_NAME_PATH}}         → fn:string[@key='Course_name']  ← capital C!
+- {{SOURCE_COURSE_STARTING_AREA_PATH}} → fn:string[@key='course_starting_area']
+- {{SOURCE_NUM_HOLES_PATH}}           → fn:string[@key='number_of_holes']
+- {{SOURCE_RATE_CODE_PATH}}           → fn:number[@key='rate_code']
+- {{SOURCE_REVENUE_PATH}}             → fn:string[@key='revenue']
+- {{SOURCE_TAX_PATH}}                 → fn:string[@key='tax']
+- {{SOURCE_OTHER_REVENUE_PATH}}       → fn:string[@key='other_revenue']
+- {{SOURCE_DEPOSIT_PATH}}             → fn:string[@key='required_deposit_amount']
+- {{SOURCE_BALANCE_PATH}}             → fn:string[@key='remaining_balance']
+- {{SOURCE_NOTES_PATH}}               → fn:string[@key='reservation_notes']
+- {{SOURCE_PROFILE_ARRAY_PATH}}       → fn:array[@key='profile']/fn:map
+- {{SOURCE_PROFILE_ID_PATH}}          → fn:string[@key='profileId']
+- {{SOURCE_TITLE_PATH}}               → fn:string[@key='title']
+- {{SOURCE_FIRST_NAME_PATH}}          → fn:string[@key='firstName']
+- {{SOURCE_MIDDLE_NAME_PATH}}         → fn:string[@key='middleName']
+- {{SOURCE_LAST_NAME_PATH}}           → fn:string[@key='lastName']
+- {{SOURCE_GENDER_PATH}}              → fn:string[@key='gender']
+- {{SOURCE_DOB_PATH}}                 → fn:string[@key='dateOfBirth']  ← "Mon DD YYYY" format
+- {{SOURCE_COMPANY_NAME_PATH}}        → fn:string[@key='company_name']
+- {{SOURCE_LANGUAGE_PATH}}            → fn:string[@key='primaryLanguage']
+- {{SOURCE_SUBSTATUS_PATH}}           → fn:string[@key='SubStatus']
+- {{SOURCE_EMAIL_PATH}}               → fn:array[@key='emailAddresses']/fn:map/fn:string[@key='emailAddress']
+- {{SOURCE_EMAIL_PRIMARY_PATH}}       → fn:array[@key='emailAddresses']/fn:map/fn:boolean[@key='primary']
+- {{SOURCE_PHONE_PATH}}               → fn:array[@key='phoneNumbers']/fn:map/fn:string[@key='phoneNumber']
+- {{SOURCE_PHONE_PRIMARY_PATH}}       → fn:array[@key='phoneNumbers']/fn:map/fn:boolean[@key='primary']
+- {{SOURCE_PHONE_TYPE_PATH}}          → fn:array[@key='phoneNumbers']/fn:map/fn:string[@key='phoneType']
+- {{SOURCE_ADDRESS1_PATH}}            → fn:array[@key='postalAddresses']/fn:map/fn:string[@key='address1']
+- {{SOURCE_ADDRESS2_PATH}}            → fn:array[@key='postalAddresses']/fn:map/fn:string[@key='address2']
+- {{SOURCE_CITY_PATH}}                → fn:array[@key='postalAddresses']/fn:map/fn:string[@key='city']
+- {{SOURCE_STATE_PATH}}               → fn:array[@key='postalAddresses']/fn:map/fn:string[@key='state']
+- {{SOURCE_COUNTRY_PATH}}             → fn:array[@key='postalAddresses']/fn:map/fn:string[@key='country']
+- {{SOURCE_ZIPCODE_PATH}}             → fn:array[@key='postalAddresses']/fn:map/fn:string[@key='zipCode']
+- {{SOURCE_ADDRESS_PRIMARY_PATH}}     → fn:array[@key='postalAddresses']/fn:map/fn:boolean[@key='primary']
+
+Step 6: Status code mappings (preserve all — new vendors may use any):
+- 'wait list'    → GOLF_RESERVATION_STATUS_CODE_WAIT_LISTED
+- 'definite'     → GOLF_RESERVATION_STATUS_CODE_RESERVED
+- 'no show'      → GOLF_RESERVATION_STATUS_CODE_NO_SHOW
+- 'cancelled'    → GOLF_RESERVATION_STATUS_CODE_CANCELED
+- 'refused'      → GOLF_RESERVATION_STATUS_CODE_REQUEST_DENIED
+- 'check in'     → GOLF_RESERVATION_STATUS_CODE_CHECKED_IN
+- 'check out'    → GOLF_RESERVATION_STATUS_CODE_COMPLETED
+- 'turned away'  → GOLF_RESERVATION_STATUS_CODE_REQUEST_DENIED
+- default        → GOLF_RESERVATION_STATUS_CODE_RESERVED
+
+Step 7: Revenue fields use numeric string values ("35.00"). The generateRevenueObject
+template accepts these directly — do NOT cast them manually.
+revenueFromRateAfterTaxes = revenue + tax (XPath arithmetic on string numbers works in XPath 3.0).
+
+Step 8: The template name MUST be "reservationMessage" — the Java pipeline requires it.
+DO NOT rename it or add extra outer templates around it.

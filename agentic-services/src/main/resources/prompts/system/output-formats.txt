@@ -1,0 +1,18 @@
+Response Schema:
+{
+  "summary": "<executive summary>",
+  "identifiedFields": ["<field>", ...],
+  "mappingHints": [
+    {"sourceField": "<str>", "targetField": "<str>", "confidence": <0-1>, "notes": "<str>"}
+  ],
+  "validationWarnings": ["<warning>", ...],
+  "jiraDraft": {
+    "summary": "<Jira ticket summary>",
+    "description": "<Jira ticket description>",
+    "priority": "<Low|Medium|High|Critical>",
+    "issueType": "Task"
+  },
+  "transformationHints": ["<hint>", ...],
+  "xslt": "<XSLT content or null>",
+  "recommendedNextSteps": ["<step>", ...]
+}

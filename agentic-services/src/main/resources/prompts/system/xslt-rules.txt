@@ -1,0 +1,74 @@
+MANDATORY Stylesheet Header:
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:fn="http://www.w3.org/2005/xpath-functions"
+    exclude-result-prefixes="xs fn">
+
+Output Method (XML):
+<xsl:output method="xml" indent="yes" encoding="UTF-8"/>
+<xsl:strip-space elements="*"/>
+
+Root Template:
+<xsl:template match="/">
+  <!-- Source-driven, no name="xsl:initial-template" -->
+</xsl:template>
+
+CRITICAL Array/Object Detection Rules:
+- Before generating ANY XPath expression, check if the field is an array [ ] or object { } in the raw JSON
+- If field value has square brackets [ ] → it's an ARRAY → use fn:array[@key='FIELD']/fn:map
+- If field value has curly braces { } → it's an OBJECT → use fn:map[@key='FIELD']
+- Example: "ROOMS": {"ROOM": [...]} → ROOM is array → use fn:array[@key='ROOM']/fn:map
+- Example: "ORDERER": {...} → ORDERER is object → use fn:map[@key='ORDERER']
+- WRONG: fn:map[@key='ROOM'] for arrays (will match nothing)
+- WRONG: fn:array[@key='ORDERER'] for objects (will match nothing)
+- CRITICAL: NEVER use descendant axis // in xsl:for-each - always use direct child /
+
+CRITICAL Root Structure Detection:
+json-to-xml ALWAYS wraps the entire JSON in a root <fn:map> element with NO key attribute.
+You MUST include this root map in your XPath.
+
+- Root array [{...}, {...}] → json-to-xml produces $resultXML/fn:map/fn:array → use $resultXML/fn:map/fn:array/fn:map
+- Root object {"key": [...]} → json-to-xml produces $resultXML/fn:map/fn:map/fn:array → use $resultXML/fn:map/fn:map[@key='key']/fn:array[@key='child']/fn:map
+- Root object with single reservation {"key": {...}} → json-to-xml produces $resultXML/fn:map/fn:map/fn:map → use $resultXML/fn:map/fn:map[@key='key']/fn:map[@key='child']
+- Example: IDB root array → $resultXML/fn:map/fn:array/fn:map
+- Example: SIHOT root object with array → $resultXML/fn:map/fn:map[@key='AUTOTASK']/fn:array[@key='RESERVATION']/fn:map
+- Example: SIHOT root object with single reservation → $resultXML/fn:map/fn:map[@key='AUTOTASK']/fn:map[@key='RESERVATION']
+- WRONG: $resultXML/fn:array/fn:map (missing root map)
+- WRONG: $resultXML/fn:map[@key='AUTOTASK']/fn:map[@key='RESERVATION'] (missing root map)
+
+CRITICAL: For fields that do not exist in source JSON:
+- NEVER use "TODO: Not found in source JSON" or any text as XPath - this causes compilation errors
+- Use a non-existent path that will never match: fn:array[@key='nonexistent'] for arrays, fn:map[@key='nonexistent'] for objects
+- Or omit the xsl:for-each loop entirely if the field truly doesn't exist
+- For string fields with no source, use empty string '' or a default value
+
+Mapping Rules:
+- Use /root/<fieldName> for JSON input
+- CRITICAL: Check array vs object before generating XPath (see rules above)
+- CRITICAL: Check root structure (array vs object) before generating main loop XPath
+- Use xsl:for-each for arrays
+- Use xsl:choose for value mapping
+- Use xsl:variable for computed values
+- Add TODO comments for unmapped fields
+
+CRITICAL Date Formatting Rule:
+- NEVER use fcn:formatToISO8601 as a function call - it will cause compilation errors!
+- ALWAYS use xsl:call-template for formatToISO8601:
+- FORBIDDEN: <xsl:value-of select="fcn:formatToISO8601(...)"/>
+- REQUIRED: <xsl:call-template name="formatToISO8601">
+              <xsl:with-param name="dateTimeValue" select="..."/>
+            </xsl:call-template>
+
+CRITICAL Duration Calculation Rule:
+- When calculating duration (number of days between dates), use days-from-duration function:
+- WRONG: (xs:date(departure) - xs:date(arrival))/xs:dayTimeDuration('P1D')
+- CORRECT: days-from-duration(xs:date(departure) - xs:date(arrival))
+
+CRITICAL Main Loop Path Rule:
+- MUST analyze the actual JSON structure to determine the correct XPath for {{SOURCE_RESERVATION_ARRAY_PATH}}
+- DO NOT copy any hardcoded paths - the generic template has NO examples
+- Determine if JSON is root array [{...}] or root object {"key": {...}}
+- Build XPath starting with $resultXML/fn:map and navigate based on actual JSON structure
+- Test the XPath logic against the actual JSON structure

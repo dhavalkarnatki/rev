@@ -1,0 +1,717 @@
+[
+    {
+        "reservation_id": 2979557,
+        "spa_name": "Elan Spa",
+        "external_id": "2931043HRT427415",
+        "last_updated_at": "2025-09-02T09:55:05.07",
+        "block_code": "Ridley Ian Mr",
+        "booking_channel": "Website",
+        "booking_date": "2025-08-20T18:07:30.007",
+        "booked_by": "cloud-reservations.net",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "10:00",
+        "reservation_end_time": "11:00",
+        "No_of_spa_guests": 1,
+        "RateCode": 7,
+        "spa_revenue": "115.00",
+        "tax": "0.00",
+        "required_deposit_amount": "0.00",
+        "remaining_balance": "0.00",
+        "room_type": "Room 1",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "My Kinda Skin",
+        "notes": "{20/08/2025} by [WEB]: Cart ID: 25672\r\n{20/08/2025} by [WEB]:Lead Booker: Mr Ian                  Ridley                                   \r\n",
+        "profile": [
+            {
+                "profileId": "3285922",
+                "profileType": "Guest",
+                "title": "Mr",
+                "firstName": "Ian",
+                "middleName": "",
+                "lastName": "Ridley",
+                "gender": "M",
+                "primaryLanguage": "",
+                "dateOfBirth": "Apr  6 1967",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "accident2happen@hotmail.co.uk",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Contact",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "07845009173",
+                        "phoneType": "Mobile",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "12 Westover Street",
+                        "address2": "",
+                        "city": "Upper Heyford, Bices",
+                        "state": "Oxfordshire",
+                        "country": "GB",
+                        "zipCode": "Ox255by",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2979558,
+        "spa_name": "Elan Spa",
+        "external_id": "2931043HRT427415",
+        "last_updated_at": "2025-09-02T09:55:08.843",
+        "block_code": "Ridley Ian Mr",
+        "booking_channel": "Website",
+        "booking_date": "2025-08-20T18:09:40.95",
+        "booked_by": "cloud-reservations.net",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "11:00",
+        "reservation_end_time": "12:00",
+        "No_of_spa_guests": 1,
+        "RateCode": 29,
+        "spa_revenue": "90.00",
+        "tax": "18.00",
+        "required_deposit_amount": "0.00",
+        "remaining_balance": "0.00",
+        "room_type": "Room 1",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "Back To Life",
+        "notes": "{20/08/2025} by [WEB]: Cart ID: 25672\r\n{20/08/2025} by [WEB]:Lead Booker: Mr Ian                  Ridley                                   \r\n",
+        "profile": [
+            {
+                "profileId": "3285922",
+                "profileType": "Guest",
+                "title": "Mr",
+                "firstName": "Ian",
+                "middleName": "",
+                "lastName": "Ridley",
+                "gender": "M",
+                "primaryLanguage": "",
+                "dateOfBirth": "Apr  6 1967",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "accident2happen@hotmail.co.uk",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Contact",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "07845009173",
+                        "phoneType": "Mobile",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "12 Westover Street",
+                        "address2": "",
+                        "city": "Upper Heyford, Bices",
+                        "state": "Oxfordshire",
+                        "country": "GB",
+                        "zipCode": "Ox255by",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2984105,
+        "spa_name": "Elan Spa",
+        "external_id": "",
+        "last_updated_at": "2025-09-02T15:15:44.913",
+        "block_code": "Taylor Lori Mrs",
+        "booking_channel": "",
+        "booking_date": "2025-09-01T13:47:36.137",
+        "booked_by": "KLangabeer",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "13:00",
+        "reservation_end_time": "13:30",
+        "No_of_spa_guests": 1,
+        "RateCode": 53,
+        "spa_revenue": "75.00",
+        "tax": "15.00",
+        "required_deposit_amount": "362.00",
+        "remaining_balance": "-287.00",
+        "room_type": "Room 5",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "My Kinda Skin Express",
+        "notes": "lauren - 14yrs old",
+        "profile": [
+            {
+                "profileId": "3286616",
+                "profileType": "Guest",
+                "title": "Mrs",
+                "firstName": "Lori",
+                "middleName": "",
+                "lastName": "Taylor",
+                "gender": "F",
+                "primaryLanguage": "",
+                "dateOfBirth": "Feb 24 1984",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "lori.tayloruk@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "07437867816",
+                        "phoneType": "Mobile",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "12 Heron Quay",
+                        "address2": "",
+                        "city": "",
+                        "state": "",
+                        "country": "GB",
+                        "zipCode": "",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2983095,
+        "spa_name": "Elan Spa",
+        "external_id": "",
+        "last_updated_at": "2025-09-02T15:20:23.68",
+        "block_code": "Winstanley Louise Mrs",
+        "booking_channel": "",
+        "booking_date": "2025-08-29T10:17:15.63",
+        "booked_by": "cloud-reservations.net",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "13:00",
+        "reservation_end_time": "14:00",
+        "No_of_spa_guests": 1,
+        "RateCode": 181,
+        "spa_revenue": "70.00",
+        "tax": "0.00",
+        "required_deposit_amount": "80.00",
+        "remaining_balance": "-10.00",
+        "room_type": "Room 6",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "GELeration Prescriptive Pedicure",
+        "notes": "{29/08/2025} by [WEB]: Cart ID: 26193\r\n",
+        "profile": [
+            {
+                "profileId": "731864",
+                "profileType": "Guest",
+                "title": "Mrs",
+                "firstName": "Louise",
+                "middleName": "",
+                "lastName": "Winstanley",
+                "gender": "",
+                "primaryLanguage": "",
+                "dateOfBirth": "",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "louisewinstanley6975@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "01625 586383",
+                        "phoneType": "Office",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "Kirkleyditch Farm, Alderley Road",
+                        "address2": "Mottram St. Andrew",
+                        "city": "Macclesfield",
+                        "state": "",
+                        "country": "GB",
+                        "zipCode": "SK10 4QN",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2984106,
+        "spa_name": "Elan Spa",
+        "external_id": "",
+        "last_updated_at": "2025-09-02T15:15:48.16",
+        "block_code": "Taylor Lori Mrs",
+        "booking_channel": "",
+        "booking_date": "2025-09-01T13:48:35.023",
+        "booked_by": "KLangabeer",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "13:30",
+        "reservation_end_time": "14:00",
+        "No_of_spa_guests": 1,
+        "RateCode": 180,
+        "spa_revenue": "40.00",
+        "tax": "0.00",
+        "required_deposit_amount": "0.00",
+        "remaining_balance": "0.00",
+        "room_type": "Room 5",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "Jessica Nail shape and paint feet",
+        "notes": "",
+        "profile": [
+            {
+                "profileId": "3286616",
+                "profileType": "Guest",
+                "title": "Mrs",
+                "firstName": "Lori",
+                "middleName": "",
+                "lastName": "Taylor",
+                "gender": "F",
+                "primaryLanguage": "",
+                "dateOfBirth": "Feb 24 1984",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "lori.tayloruk@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "07437867816",
+                        "phoneType": "Mobile",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "12 Heron Quay",
+                        "address2": "",
+                        "city": "",
+                        "state": "",
+                        "country": "GB",
+                        "zipCode": "",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2984107,
+        "spa_name": "Elan Spa",
+        "external_id": "",
+        "last_updated_at": "2025-09-02T15:15:51.8",
+        "block_code": "Taylor Lori Mrs",
+        "booking_channel": "",
+        "booking_date": "2025-09-01T13:49:08.29",
+        "booked_by": "KLangabeer",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "14:00",
+        "reservation_end_time": "15:00",
+        "No_of_spa_guests": 1,
+        "RateCode": 7,
+        "spa_revenue": "115.00",
+        "tax": "0.00",
+        "required_deposit_amount": "0.00",
+        "remaining_balance": "0.00",
+        "room_type": "Room 6",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "My Kinda Skin",
+        "notes": "",
+        "profile": [
+            {
+                "profileId": "3286616",
+                "profileType": "Guest",
+                "title": "Mrs",
+                "firstName": "Lori",
+                "middleName": "",
+                "lastName": "Taylor",
+                "gender": "F",
+                "primaryLanguage": "",
+                "dateOfBirth": "Feb 24 1984",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "lori.tayloruk@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "07437867816",
+                        "phoneType": "Mobile",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "12 Heron Quay",
+                        "address2": "",
+                        "city": "",
+                        "state": "",
+                        "country": "GB",
+                        "zipCode": "",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2983096,
+        "spa_name": "Elan Spa",
+        "external_id": "",
+        "last_updated_at": "2025-09-02T15:20:27.21",
+        "block_code": "Winstanley Louise Mrs",
+        "booking_channel": "",
+        "booking_date": "2025-08-29T10:18:15.12",
+        "booked_by": "cloud-reservations.net",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "14:00",
+        "reservation_end_time": "15:00",
+        "No_of_spa_guests": 1,
+        "RateCode": 44,
+        "spa_revenue": "70.00",
+        "tax": "14.00",
+        "required_deposit_amount": "80.00",
+        "remaining_balance": "-10.00",
+        "room_type": "Pedi 2",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "GELeration Prescriptive Manicure",
+        "notes": "{29/08/2025} by [WEB]: Cart ID: 26193\r\n",
+        "profile": [
+            {
+                "profileId": "731864",
+                "profileType": "Guest",
+                "title": "Mrs",
+                "firstName": "Louise",
+                "middleName": "",
+                "lastName": "Winstanley",
+                "gender": "",
+                "primaryLanguage": "",
+                "dateOfBirth": "",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "louisewinstanley6975@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "01625 586383",
+                        "phoneType": "Office",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "Kirkleyditch Farm, Alderley Road",
+                        "address2": "Mottram St. Andrew",
+                        "city": "Macclesfield",
+                        "state": "",
+                        "country": "GB",
+                        "zipCode": "SK10 4QN",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2983098,
+        "spa_name": "Elan Spa",
+        "external_id": "",
+        "last_updated_at": "2025-09-02T15:20:31.177",
+        "block_code": "Winstanley Louise Mrs",
+        "booking_channel": "",
+        "booking_date": "2025-08-29T10:26:53.937",
+        "booked_by": "KLangabeer",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "15:00",
+        "reservation_end_time": "15:30",
+        "No_of_spa_guests": 1,
+        "RateCode": 46,
+        "spa_revenue": "30.00",
+        "tax": "6.00",
+        "required_deposit_amount": "0.00",
+        "remaining_balance": "0.00",
+        "room_type": "Pedi 2",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "GELeration Soak Off",
+        "notes": "On Hands",
+        "profile": [
+            {
+                "profileId": "731864",
+                "profileType": "Guest",
+                "title": "Mrs",
+                "firstName": "Louise",
+                "middleName": "",
+                "lastName": "Winstanley",
+                "gender": "",
+                "primaryLanguage": "",
+                "dateOfBirth": "",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "louisewinstanley6975@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "01625 586383",
+                        "phoneType": "Office",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "Kirkleyditch Farm, Alderley Road",
+                        "address2": "Mottram St. Andrew",
+                        "city": "Macclesfield",
+                        "state": "",
+                        "country": "GB",
+                        "zipCode": "SK10 4QN",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2984091,
+        "spa_name": "Elan Spa",
+        "external_id": "1098931",
+        "last_updated_at": "2025-09-02T16:51:40.42",
+        "block_code": "Macey Amanda Mrs",
+        "booking_channel": "Email",
+        "booking_date": "2025-09-01T12:08:57.87",
+        "booked_by": "KLangabeer",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "15:30",
+        "reservation_end_time": "17:00",
+        "No_of_spa_guests": 1,
+        "RateCode": 6,
+        "spa_revenue": "140.00",
+        "tax": "28.00",
+        "required_deposit_amount": "0.00",
+        "remaining_balance": "0.00",
+        "room_type": "Room 6",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "85-Minute Champagne & Truffles",
+        "notes": "",
+        "profile": [
+            {
+                "profileId": "3252025",
+                "profileType": "Guest",
+                "title": "Mrs",
+                "firstName": "Amanda",
+                "middleName": "",
+                "lastName": "Macey",
+                "gender": "F",
+                "primaryLanguage": "",
+                "dateOfBirth": "May  2 1970",
+                "vipStatus": "",
+                "company_name": "Travel Chapter",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "aljmacey@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "07587755960",
+                        "phoneType": "Mobile",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "84 Premier Avenue",
+                        "address2": "",
+                        "city": "Grays",
+                        "state": "Essex",
+                        "country": "GB",
+                        "zipCode": "RM16 2SJ",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2984093,
+        "spa_name": "Elan Spa",
+        "external_id": "1098931",
+        "last_updated_at": "2025-09-02T16:51:43.973",
+        "block_code": "Macey Lee Mr",
+        "booking_channel": "Email",
+        "booking_date": "2025-09-01T12:09:15.453",
+        "booked_by": "KLangabeer",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "15:30",
+        "reservation_end_time": "16:45",
+        "No_of_spa_guests": 1,
+        "RateCode": 16,
+        "spa_revenue": "130.00",
+        "tax": "0.00",
+        "required_deposit_amount": "0.00",
+        "remaining_balance": "0.00",
+        "room_type": "Room 5",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "Rocks of the Mediterranean",
+        "notes": "",
+        "profile": [
+            {
+                "profileId": "3286403",
+                "profileType": "Guest",
+                "title": "Mr",
+                "firstName": "Lee",
+                "middleName": "",
+                "lastName": "Macey",
+                "gender": "M",
+                "primaryLanguage": "",
+                "dateOfBirth": "Dec  5 1969",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "ljmacey99@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "07825132075",
+                        "phoneType": "Mobile",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "84 Premier Avenue",
+                        "address2": "",
+                        "city": "Grays",
+                        "state": "Essex",
+                        "country": "GB",
+                        "zipCode": "RM16 2SJ",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "reservation_id": 2984094,
+        "spa_name": "Elan Spa",
+        "external_id": "1098931",
+        "last_updated_at": "2025-09-02T16:51:47.637",
+        "block_code": "Macey Lee Mr",
+        "booking_channel": "Email",
+        "booking_date": "2025-09-01T12:10:17.63",
+        "booked_by": "KLangabeer",
+        "cancelation_number": "",
+        "canceled_at": "",
+        "reservation_status": "check out",
+        "reservation_start_time": "16:45",
+        "reservation_end_time": "17:00",
+        "No_of_spa_guests": 1,
+        "RateCode": 175,
+        "spa_revenue": "35.00",
+        "tax": "0.00",
+        "required_deposit_amount": "0.00",
+        "remaining_balance": "0.00",
+        "room_type": "Room 5",
+        "treatment_location": "Elan Spa",
+        "spa_treatment_booked": "Hot Oil Scalp Massage(side Order)",
+        "notes": "",
+        "profile": [
+            {
+                "profileId": "3286403",
+                "profileType": "Guest",
+                "title": "Mr",
+                "firstName": "Lee",
+                "middleName": "",
+                "lastName": "Macey",
+                "gender": "M",
+                "primaryLanguage": "",
+                "dateOfBirth": "Dec  5 1969",
+                "vipStatus": "",
+                "company_name": "",
+                "emailAddresses": [
+                    {
+                        "emailAddress": "ljmacey99@gmail.com",
+                        "primary": true
+                    }
+                ],
+                "SubStatus": "Unidentified",
+                "phoneNumbers": [
+                    {
+                        "phoneNumber": "07825132075",
+                        "phoneType": "Mobile",
+                        "primary": true
+                    }
+                ],
+                "postalAddresses": [
+                    {
+                        "address1": "84 Premier Avenue",
+                        "address2": "",
+                        "city": "Grays",
+                        "state": "Essex",
+                        "country": "GB",
+                        "zipCode": "RM16 2SJ",
+                        "primary": true
+                    }
+                ]
+            }
+        ]
+    }
+]
